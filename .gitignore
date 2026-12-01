@@ -1,0 +1,7 @@
+# Claude preview copy and local bundles: not part of the website
+preview.html
+*.zip
+__pycache__/
+.DS_Store
+# pre-audit backups
+src/*.pre-audit.*

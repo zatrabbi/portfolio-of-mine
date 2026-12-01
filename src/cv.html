@@ -1,0 +1,89 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Zubayer Ahmad CV</title>
+<style>
+@page{size:A4;margin:13mm 14mm}
+*{box-sizing:border-box}
+body{font-family:"Helvetica Neue",Arial,sans-serif;font-size:9.4pt;line-height:1.38;color:#14211b;margin:0}
+h1{font-size:21pt;margin:0;letter-spacing:-.01em}
+.role{font-size:10.5pt;color:#2D6B45;font-weight:600;margin-top:2px}
+.contact{margin-top:5px;color:#44544b;font-size:8.8pt}
+.contact a{color:#14211b;text-decoration:none}
+header{border-bottom:2px solid #2D6B45;padding-bottom:8px;margin-bottom:8px}
+h2{font-size:9.2pt;text-transform:uppercase;letter-spacing:.12em;color:#2D6B45;margin:10px 0 4px;border-bottom:1px solid #d5ded6;padding-bottom:2px}
+.item{margin:0 0 6px;break-inside:avoid}
+.row{display:flex;justify-content:space-between;gap:12px}
+.row b{font-size:9.8pt}
+.when{color:#55665c;white-space:nowrap;font-size:8.8pt}
+.sub{color:#55665c;font-size:8.8pt}
+ul{margin:2px 0 0;padding-left:14px}
+li{margin:1px 0}
+.skills{display:grid;grid-template-columns:112px 1fr;gap:2px 10px}
+.skills span:nth-child(odd){font-weight:600}
+p{margin:0}
+</style></head><body>
+<header>
+<h1>Zubayer Ahmad</h1>
+<div class="role">Software engineer &amp; machine learning researcher</div>
+<div class="contact">Dhaka, Bangladesh · <a href="mailto:zubayer.ahmad.cs@gmail.com">zubayer.ahmad.cs@gmail.com</a> · <a href="https://zubayer-ahmad.vercel.app">zubayer-ahmad.vercel.app</a> · <a href="https://www.linkedin.com/in/zubayer-ahmad/">linkedin.com/in/zubayer-ahmad</a> · <a href="https://github.com/zatrabbi">github.com/zatrabbi</a></div>
+</header>
+
+<h2>Summary</h2>
+<p>Computer Science and Engineering student with a defended and submitted B.Sc. thesis (November 2026), working where software engineering meets machine learning. Co-built a 4,436-image papaya leaf dataset and a 10-model deep learning benchmark, shipped the model as a browser app, and built full-stack web products with local payments, tests and CI. Looking for graduate study and ML, computer vision or software roles.</p>
+
+<h2>Research</h2>
+<div class="item"><div class="row"><b>Papaya Leaf Disease Classification and Lesion Detection with Deep Learning</b><span class="when">2026</span></div>
+<div class="sub">B.Sc. thesis (team of 4), Dept. of CSE, DIU · supervisor Jahanur Biswas · dataset: doi.org/10.5281/zenodo.21833164</div>
+<ul><li>Built a 4,436-image field dataset in 6 classes; labels verified by a BARC plant pathologist; exact and near-duplicates removed with perceptual hashing; 3,105 / 665 / 666 split with no shared images.</li>
+<li>Fine-tuned 10 CNN, transformer and hybrid models with one recipe over 3 seeds. MaxViT-Tiny scored highest (97.75 ± 0.45% test accuracy, macro F1 97.57%); the top six were not statistically separable.</li>
+<li>External tests on unseen images: 91.91% on 688 own photographs and 84.20% on 1,321 public images. Grad-CAM used to check where the model looks.</li>
+<li>YOLO11m lesion-detection pilot on 1,250 hand-annotated images: 59.16% mAP50; showed annotation consistency is the main limit.</li></ul></div>
+
+<h2>Projects</h2>
+<div class="item"><div class="row"><b>Legal Lights · law chamber website and case portal</b><span class="when">In development · preview online</span></div>
+<div class="sub">React + Vite, Express, MongoDB, Node.js · client project</div>
+<ul><li>Public site plus client and staff portals: clients sign in with a case number and one-time code and see only their own case; staff manage hearings, clients and documents. Sensitive data encrypted at rest; audit log.</li></ul></div>
+<div class="item"><div class="row"><b>PlantSense AI · leaf disease web app</b><span class="when">Live · plantsense-ai.vercel.app</span></div>
+<ul><li>MaxViT-Tiny runs in the browser as FP16 ONNX (62.2 MB, no change in test predictions), so photos never leave the phone; English and Bangla advice.</li></ul></div>
+<div class="item"><div class="row"><b>NanoSense · TinyML fall-detection wristband</b><span class="when">Prototype · with Md Saihan Alam</span></div>
+<ul><li>923-parameter model on an ESP32 decides in 2.9 ms offline; SMS with GPS, heart rate and SpO₂ to up to 3 contacts; web dashboard. Early lab results: 24/29 simulated falls, 8× fewer false alarms than a threshold detector.</li></ul></div>
+<div class="item"><div class="row"><b>KUASHA · bilingual clothing store</b><span class="when">Live · 2026</span></div>
+<div class="sub">Next.js, Supabase (PostgreSQL, Auth), Docker, GitHub Actions</div>
+<ul><li>Store for a real winter-clothing business: EN/BN switch, COD and bKash/Nagad checkout, order tracking, SMTP confirmation emails, admin dashboard behind Supabase Auth.</li>
+<li>Multi-stage Docker build (non-root, health check); CI runs unit tests, a production build and a container smoke test on every push.</li></ul></div>
+<div class="item"><div class="row"><b>ZATIX · electronics accessories store</b><span class="when">In development</span></div>
+<ul><li>Node.js/Express bilingual store; orders marked paid only after server-side verification with bKash or SSLCommerz; 30-minute stock hold; 38 automated tests.</li></ul></div>
+<div class="item"><div class="row"><b>BookBazar · online bookstore</b><span class="when">2025 · open source</span></div>
+<ul><li>Django 4.2: custom email accounts, nested categories, search, reviews, wishlists, cart, coupons, Stripe test checkout; 26 tests on GitHub Actions.</li></ul></div>
+
+<h2>Skills</h2>
+<div class="skills">
+<span>Programming</span><span>Python, JavaScript, SQL, HTML/CSS</span>
+<span>Frameworks</span><span>Django, React, Next.js, Express, Bootstrap</span>
+<span>Back end &amp; data</span><span>PostgreSQL/Supabase, MongoDB, SQLite, Stripe, bKash/SSLCommerz, SMTP</span>
+<span>DevOps</span><span>Docker, GitHub Actions, Git/GitHub, Vercel, Netlify, Linux/macOS shell</span>
+<span>Machine learning</span><span>PyTorch, timm, YOLO11, Grad-CAM, ONNX, Label Studio, Roboflow, Kaggle, TinyML/ESP32</span>
+<span>Office</span><span>MS Word, MS Excel, MS PowerPoint, Google Docs/Sheets/Slides, Canva; reports, presentations, formal documents</span>
+<span>Languages</span><span>Bangla (native), English (working proficiency)</span>
+</div>
+
+<h2>Education</h2>
+<div class="item"><div class="row"><b>B.Sc. in Computer Science and Engineering · Dhaka International University</b><span class="when">2022 – 2026</span></div>
+<div class="sub">CGPA 3.34 / 4.00 · thesis defended and submitted, November 2026</div></div>
+<div class="item"><div class="row"><b>Higher Secondary Certificate (Science) · Chunarughat Govt Degree College</b><span class="when">2020</span></div>
+<div class="sub">GPA 5.00 / 5.00</div></div>
+<div class="item"><div class="row"><b>Secondary School Certificate (SSC) · Masud Chowdhury School and College</b><span class="when">2018</span></div>
+<div class="sub">GPA 5.00 / 5.00</div></div>
+
+<h2>Experience</h2>
+<div class="item"><div class="row"><b>Youth Organizer · Bangladesh Free Trade Union Congress (BFTUC), Dhaka</b><span class="when">Jan 2025 – Jul 2026</span></div>
+<div class="sub">BFTUC is an affiliate of the International Trade Union Confederation (ITUC)</div>
+<ul><li>Prepared documents, reports, project work and presentations as part of a team, delivered on time.</li></ul></div>
+<div class="item"><div class="row"><b>Private Tutor · Dhaka (in person and online)</b><span class="when">Apr 2024 – present</span></div></div>
+<div class="item"><div class="row"><b>Computer Operator &amp; web developer · Legal Lights law chamber, Dhaka</b><span class="when">Client work</span></div></div>
+
+<h2>Leadership, training &amp; awards</h2>
+<ul>
+<li>Joint Secretary, Debating Club; Member, Programming Club, Dept. of CSE, DIU.</li>
+<li>Advanced English Course, CECD, Dhaka International University (Jan–Apr 2026). University Activation Programme 2025 (Innovation &amp; Entrepreneurship), iDEA Project, Bangladesh Computer Council.</li>
+<li>Best Debater, upazila-level competition (HSC); Best Speaker in school debating; Best Written Work, college science fair.</li>
+</ul>
+</body></html>

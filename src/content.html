@@ -1,0 +1,1410 @@
+<script>
+(function(){var m='neon';try{m=localStorage.getItem('za-mode')||'neon'}catch(e){}
+if(m==='light')document.documentElement.setAttribute('data-mode','light');})();
+</script>
+<style>
+/* Layout: field-notebook research page. Real leaf photos carry the colour; type is a grotesque display + reading serif + mono for data. */
+:root{
+  /* single deliberate look: dark lab bench under neon, like the NanoSense monitor */
+  --bg:#05090A; --bg-2:#081012; --surface:#0B1416; --surface-2:#0F1B1E; --ink:#E8F5F1; --muted:#93AAA6; --line:#1C2C2F;
+  --leaf:#39FF88; --leaf-soft:rgba(57,255,136,.12); --papaya:#FF9F5A; --papaya-soft:rgba(255,159,90,.13); --cyan:#2BE4FF; --yel:#FFD23F; --red:#FF4D6D;
+  --ph:#FFD23F; --ph-bg:rgba(255,210,63,.08);
+  --bad:#FF8F7A; --good:#39FF88; --deep:#030607; --on-deep:#EAF3EC; --on-accent:#03140A;
+  --glow-g:0 0 22px rgba(57,255,136,.45); --glow-c:0 0 22px rgba(43,228,255,.4); --glow-o:0 0 22px rgba(255,159,90,.4);
+  --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Source Serif 4", Georgia, "Times New Roman", serif;
+  --f-mono:"JetBrains Mono", ui-monospace, Consolas, monospace;
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+html{scroll-padding-top:72px}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:18px;line-height:1.6;margin:0;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+img{max-width:100%;height:auto;display:block}
+a{color:var(--leaf);text-underline-offset:3px}
+a:focus-visible,button:focus-visible,video:focus-visible{outline:2px solid var(--papaya);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto}
+h1,h2,h3{font-family:var(--f-display);line-height:1.12;text-wrap:balance;margin:0}
+h2{font-size:clamp(1.6rem,3.2vw,2.3rem);font-weight:700;letter-spacing:-.015em}
+h3{font-size:1.12rem;font-weight:650}
+p{margin:0}
+figure{margin:0}
+.mono{font-family:var(--f-mono);font-size:.82rem;letter-spacing:.02em}
+.label{font-family:var(--f-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}
+.note{font-size:.92rem;color:var(--muted);max-width:72ch;margin-top:18px}
+.ph{font-family:var(--f-mono);font-size:.8em;color:var(--ph);background:var(--ph-bg);border:1px dashed var(--ph);border-radius:4px;padding:0 .35em}
+
+.skip{position:absolute;left:-9999px;top:8px;z-index:20;background:var(--leaf);color:var(--bg);padding:10px 14px;border-radius:8px;font-family:var(--f-display)}
+.skip:focus{left:max(16px, env(safe-area-inset-left, 0px))}
+
+/* top bar */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:color-mix(in srgb, var(--bg) 92%, transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:12px;flex-wrap:wrap}
+.brand{font-family:var(--f-display);font-weight:700;font-size:1.05rem;color:var(--ink);text-decoration:none}
+.top nav{display:flex;gap:18px;flex-wrap:wrap}
+.top nav a{font-family:var(--f-display);font-size:.9rem;color:var(--muted);text-decoration:none}
+.top nav a:hover{color:var(--ink)}
+
+/* hero */
+.hero{padding-block:52px 44px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:56px;align-items:center}
+.hero h1{font-size:clamp(2.3rem,5.6vw,4.3rem);font-weight:800;letter-spacing:-.03em;margin-top:14px}
+.hero h1 em{font-style:normal;color:var(--leaf);background:linear-gradient(transparent 68%, var(--leaf-soft) 68%)}
+.hero .lede{font-size:1.15rem;color:var(--muted);margin-top:20px;max-width:56ch}
+.hero__stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:28px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.hero__stats>div{padding:14px 14px 14px 0;display:grid;gap:4px}
+.hero__stats>div+div{padding-left:16px;border-left:1px solid var(--line)}
+.hs-n{font-family:var(--f-display);font-weight:800;font-size:clamp(1.6rem,3vw,2.2rem);line-height:1;color:var(--leaf);font-variant-numeric:tabular-nums}
+.hs-n small{font-size:.55em;color:var(--muted)}
+.hs-l{font-size:.85rem;color:var(--muted);line-height:1.35}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.btn{font-family:var(--f-display);font-weight:600;font-size:.95rem;padding:11px 18px;border-radius:8px;text-decoration:none;border:1px solid var(--line);color:var(--ink);background:var(--surface);transition:transform .15s ease, border-color .15s ease}
+.btn:hover{transform:translateY(-1px);border-color:var(--leaf)}
+.btn--primary{background:var(--leaf);border-color:var(--leaf);color:var(--bg)}
+.portrait{position:relative;justify-self:end;width:100%;max-width:420px}
+.portrait img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 30%;border-radius:18px;box-shadow:0 24px 48px -24px rgba(15,42,28,.45)}
+.portrait figcaption{position:absolute;left:14px;right:14px;bottom:14px;background:color-mix(in srgb, var(--surface) 90%, transparent);backdrop-filter:blur(6px);border-radius:12px;padding:10px 14px;display:grid;gap:2px;font-family:var(--f-display);font-size:.9rem;font-weight:600}
+.portrait figcaption .label{color:var(--leaf)}
+
+/* leaf strip */
+.strip{overflow:hidden;margin-inline:calc(-1 * max(16px, env(safe-area-inset-left, 0px)));padding-block:6px;background:var(--deep)}
+.strip__track{display:flex;gap:6px;width:max-content}
+.strip img{width:120px;height:120px;object-fit:cover;border-radius:6px;flex:none}
+@media (prefers-reduced-motion:no-preference){
+  .strip__track{animation:drift 70s linear infinite}
+  .strip:hover .strip__track{animation-play-state:paused}
+  @keyframes drift{to{transform:translateX(-50%)}}
+}
+@media (prefers-reduced-motion:reduce){.strip{overflow-x:auto}}
+
+/* sections */
+section.s{padding-block:64px;border-top:1px solid var(--line)}
+#research{border-top:0}
+.s-head{display:grid;grid-template-columns:72px minmax(0,1fr);gap:8px 20px;margin-bottom:30px}
+.s-num{font-family:var(--f-mono);color:var(--papaya);font-size:.9rem;padding-top:.6rem}
+.s-head p{grid-column:2;color:var(--muted);max-width:64ch}
+.s-body{margin-left:92px;min-width:0}
+.prose{max-width:66ch;display:grid;gap:16px}
+
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:24px}
+.facts>div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;gap:4px;align-content:start}
+.facts strong{font-family:var(--f-display);font-size:1.45rem;font-weight:800;color:var(--leaf);font-variant-numeric:tabular-nums;line-height:1.1}
+.facts span{font-size:.88rem;color:var(--muted);line-height:1.4}
+.doi{display:grid;grid-template-columns:auto 1fr auto;gap:4px 16px;align-items:center;margin:-8px 0 24px;padding:14px 18px;border-radius:10px;background:var(--leaf);color:var(--bg);text-decoration:none;font-family:var(--f-display);font-weight:600}
+.doi .label{color:color-mix(in srgb, var(--bg) 80%, transparent)}
+.doi .mono{font-weight:400;opacity:.9}
+.doi:hover{filter:brightness(1.08)}
+@media (max-width:560px){.doi{grid-template-columns:1fr}}
+.facts--3{margin:20px 0 0}
+
+/* leaf cards */
+.leaves{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.leaf{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:grid;grid-template-rows:auto 1fr}
+.leaf img{width:100%;aspect-ratio:4/3;object-fit:cover;transition:transform .4s ease}
+.leaf:hover img{transform:scale(1.04)}
+.leaf figcaption{padding:12px 14px 14px;display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-content:start;position:relative;background:var(--surface)}
+.leaf__type{grid-column:1/-1;font-family:var(--f-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:var(--papaya)}
+.leaf--ok .leaf__type{color:var(--leaf)}
+.leaf strong{font-family:var(--f-display);font-size:1.02rem}
+.leaf__n{font-family:var(--f-mono);font-size:.78rem;color:var(--muted);align-self:center}
+.leaf__d{grid-column:1/-1;font-size:.88rem;color:var(--muted);line-height:1.45;margin-top:4px}
+
+/* benchmark chart */
+.chart{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:8px 0;overflow-x:auto}
+.bar{display:grid;grid-template-columns:200px minmax(220px,1fr) 104px 74px 76px;gap:0 14px;align-items:center;padding:8px 18px;min-width:720px}
+.bar--top{background:var(--leaf-soft)}
+.bar--best .bar__name{font-weight:700}
+.bar--head{font-family:var(--f-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);padding-block:6px 10px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.bar__name{font-family:var(--f-display);font-size:.95rem;display:grid;line-height:1.2}
+.bar__name small{font-family:var(--f-mono);font-size:.68rem;color:var(--muted);font-weight:400;margin-top:2px}
+.bar__track{position:relative;height:14px;background:color-mix(in srgb, var(--line) 55%, transparent);border-radius:7px}
+.bar__fill{position:absolute;inset:0 auto 0 0;background:color-mix(in srgb, var(--leaf) 55%, var(--surface));border-radius:7px}
+.bar--best .bar__fill{background:var(--leaf)}
+.bar__err{position:absolute;top:50%;height:2px;margin-top:-1px;background:var(--ink)}
+.bar__err::before,.bar__err::after{content:"";position:absolute;top:-4px;width:2px;height:10px;background:var(--ink)}
+.bar__err::before{left:0}.bar__err::after{right:0}
+.bar__val{font-family:var(--f-mono);font-size:.9rem;font-variant-numeric:tabular-nums;font-weight:500}
+.bar__val small{color:var(--muted);font-size:.75rem;margin-left:4px}
+.bar__f1,.bar__lat{font-family:var(--f-mono);font-size:.82rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.bar__axis{position:relative;height:1em}
+.bar__axis span{position:absolute;transform:translateX(-50%);font-size:.66rem}
+.bar__axis span:first-child{transform:none}.bar__axis span:last-child{transform:translateX(-100%)}
+.key{display:inline-block;width:12px;height:12px;background:var(--leaf-soft);border:1px solid var(--line);border-radius:3px;margin-right:8px;vertical-align:-1px}
+
+/* external */
+.ext{display:grid;gap:14px;max-width:760px}
+.ext__item{display:grid;grid-template-columns:96px minmax(0,1fr);gap:4px 16px;align-items:center}
+.ext__n{font-family:var(--f-display);font-size:1.6rem;font-weight:800;color:var(--leaf);grid-row:span 2;font-variant-numeric:tabular-nums}
+.ext__bar{height:10px;border-radius:5px;background:color-mix(in srgb, var(--line) 55%, transparent);overflow:hidden}
+.ext__bar span{display:block;height:100%;background:var(--leaf);border-radius:5px}
+.ext__item:nth-child(2) .ext__bar span{background:color-mix(in srgb, var(--leaf) 70%, var(--papaya))}
+.ext__item:nth-child(3) .ext__bar span{background:var(--papaya)}
+.ext__item:nth-child(3) .ext__n{color:var(--papaya)}
+.ext__l{font-size:.9rem;color:var(--muted)}
+
+.cam{margin-top:36px;background:var(--deep);color:var(--on-deep);border-radius:16px;padding:18px}
+.cam__row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.cam__row>div{display:grid;gap:8px}
+.cam img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px}
+.cam .label{color:#B8CBBE}
+.cam .label.bad{color:#FFA593}.cam .label.good{color:#9EE0B3}
+.cam figcaption{margin-top:14px;font-size:.95rem;color:#CFE0D4;max-width:70ch}
+
+/* detection */
+.det-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.det-grid figure{display:grid;gap:6px}
+.det-grid img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+.det-grid figcaption{font-family:var(--f-mono);font-size:.75rem;color:var(--muted)}
+.fusion{margin-top:36px;display:grid;gap:12px}
+.fusion img{width:100%;border-radius:12px;border:1px solid var(--line);background:#fff}
+.fusion figcaption{font-size:.95rem;color:var(--muted);max-width:72ch}
+.fusion strong{color:var(--ink)}
+
+/* pipeline */
+.pipe{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:4px}
+.st{padding:16px 14px 16px 0;border-top:3px solid var(--leaf)}
+.st + .st{padding-left:14px}
+.st .mono{color:var(--leaf)}
+.st h3{font-size:1rem;margin-top:6px}
+.st p{font-size:.88rem;color:var(--muted);margin-top:6px;line-height:1.5}
+
+/* nano */
+.nano-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.nano-stats>div{padding:18px;display:grid;gap:6px;align-content:start}
+.nano-stats>div+div{border-left:1px solid var(--line)}
+.nano-n{font-family:var(--f-display);font-weight:800;font-size:2.2rem;line-height:1;color:var(--papaya);font-variant-numeric:tabular-nums}
+.nano-n small{font-size:.5em;color:var(--muted)}
+.demo{margin-top:28px;display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:32px;align-items:start}
+.demo video{width:100%;height:auto;aspect-ratio:720/1282;border-radius:16px;background:var(--deep);display:block}
+.demo figcaption{display:grid;gap:12px;align-content:start;min-width:0}
+.demo ol{margin:0;padding-left:1.2em;display:grid;gap:8px;font-size:.95rem;color:var(--muted)}
+.demo ol strong{color:var(--ink)}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.duo--tight{gap:12px;margin-top:4px}
+.duo--tight ul{margin:0;padding:12px 12px 12px 30px;background:var(--surface);border:1px solid var(--line);border-radius:10px;font-size:.88rem;display:grid;gap:4px}
+
+/* cards */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:22px;display:grid;gap:10px;align-content:start}
+.card ul{margin:0;padding-left:1.1em;display:grid;gap:6px;font-size:.95rem}
+.card p{font-size:.95rem}
+.tag{display:inline-block;font-family:var(--f-mono);font-size:.72rem;padding:2px 8px;border-radius:99px;background:var(--papaya-soft);color:var(--papaya);width:max-content;max-width:100%}
+.tag--leaf{background:var(--leaf-soft);color:var(--leaf)}
+
+.pub{border-left:3px solid var(--papaya);padding:4px 0 4px 18px;display:grid;gap:6px;max-width:74ch}
+.pub h3{font-size:1.12rem}
+.pub .meta{color:var(--muted);font-size:.95rem}
+.pub .meta strong{color:var(--ink)}
+
+.about{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:40px}
+.edu{display:grid;gap:10px;align-content:start;font-size:.95rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-family:var(--f-mono);font-size:.78rem;border:1px solid var(--line);border-radius:6px;padding:4px 10px;background:var(--surface)}
+
+.contact{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.contact a,.contact div{display:grid;gap:4px;padding:16px;border:1px solid var(--line);border-radius:10px;background:var(--surface);text-decoration:none;color:var(--ink);min-width:0;overflow-wrap:anywhere}
+.contact a:hover{border-color:var(--leaf)}
+
+footer{padding-block:32px 48px;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+@media (max-width:900px){
+  .hero{grid-template-columns:1fr;gap:32px;padding-block:32px 32px}
+  .portrait{justify-self:start;max-width:360px}
+  .s-head{grid-template-columns:1fr}.s-head p{grid-column:1}.s-num{padding-top:0}
+  .s-body{margin-left:0}
+  .leaves,.det-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pipe{grid-template-columns:repeat(2,minmax(0,1fr))}.st,.st + .st{padding:14px 14px 14px 0}
+  .about,.duo,.contact{grid-template-columns:1fr}
+  .demo{grid-template-columns:1fr}.demo video{max-width:320px}
+  .nano-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.nano-stats>div:nth-child(3){border-left:0}.nano-stats>div:nth-child(n+3){border-top:1px solid var(--line)}
+}
+@media (max-width:560px){
+  body{font-size:17px}
+  .top .wrap{flex-wrap:nowrap;flex-direction:column;align-items:stretch;gap:6px}
+  .top nav{flex-wrap:nowrap;overflow-x:auto;gap:16px;padding-bottom:4px;scrollbar-width:none}
+  .top nav a{white-space:nowrap}
+  .hero{padding-block:22px 28px}.hero .lede{font-size:1.05rem;margin-top:14px}
+  .hero__stats>div+div{padding-left:10px}
+  .hs-l{font-size:.78rem}
+  .leaves,.det-grid,.facts,.cam__row,.pipe{grid-template-columns:1fr}
+  .cam__row{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.cam .label{font-size:.6rem;letter-spacing:.04em}
+  .portrait{max-width:100%}
+  .strip img{width:88px;height:88px}
+}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+@media (prefers-reduced-motion:reduce){.btn,.leaf img{transition:none}}
+
+/* NanoSense neon band: a deliberate single dark look, like a bedside monitor */
+.neon{--n-bg:#05090A;--n-panel:#0A1214;--n-line:#1B2A2D;--n-ink:#E6F4F1;--n-muted:#8FA8A4;--n-ecg:#39FF88;--n-cyan:#2BE4FF;--n-yel:#FFD23F;--n-red:#FF4D6D;
+  background:radial-gradient(1200px 500px at 80% 0%, rgba(43,228,255,.10), transparent 60%),radial-gradient(900px 500px at 0% 100%, rgba(57,255,136,.08), transparent 60%),var(--n-bg);
+  color:var(--n-ink);margin-inline:calc(-1 * max(16px, env(safe-area-inset-left, 0px)));padding-inline:max(16px, env(safe-area-inset-left, 0px));border-top:0}
+.neon .s-num{color:var(--n-ecg)}
+.neon h2{color:#fff;text-shadow:0 0 24px rgba(57,255,136,.35)}
+.neon .s-head p,.neon .note{color:var(--n-muted)}
+.neon .label{color:var(--n-muted)}
+.neon .nano-stats{background:var(--n-panel);border-color:var(--n-line)}
+.neon .nano-stats>div+div,.neon .nano-stats>div:nth-child(n+3){border-color:var(--n-line)}
+.neon .nano-n{color:var(--n-ecg);text-shadow:0 0 18px rgba(57,255,136,.55)}
+.neon .nano-n small{color:var(--n-muted)}
+.neon .demo ol{color:var(--n-muted)}.neon .demo ol strong,.neon .demo h3{color:#fff}
+.neon .duo--tight ul{background:var(--n-panel);border-color:var(--n-line);color:var(--n-ink)}
+.neon .btn{background:transparent;color:var(--n-ink);border-color:var(--n-line)}
+.neon .btn--primary{background:var(--n-ecg);border-color:var(--n-ecg);color:#04110A;box-shadow:0 0 22px rgba(57,255,136,.45)}
+.neon a{color:var(--n-cyan)}
+.neon a.btn--primary{color:#04110A}
+
+.monitor{border:1px solid var(--n-line);border-radius:16px;background:var(--n-panel);overflow:hidden;box-shadow:0 0 0 1px rgba(57,255,136,.06),0 30px 80px -30px rgba(43,228,255,.25);margin-bottom:20px}
+.monitor__bar{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--n-line);flex-wrap:wrap}
+.monitor__dot{width:9px;height:9px;border-radius:50%;background:var(--n-ecg);box-shadow:0 0 10px var(--n-ecg)}
+.monitor[data-state="alert"] .monitor__dot{background:var(--n-red);box-shadow:0 0 12px var(--n-red)}
+.monitor__title{font-family:var(--f-mono);font-size:.75rem;letter-spacing:.14em;color:var(--n-ink)}
+.monitor__sim{font-family:var(--f-mono);font-size:.68rem;color:var(--n-muted);border:1px solid var(--n-line);border-radius:99px;padding:1px 8px}
+.monitor__btn{margin-left:auto;font-family:var(--f-display);font-weight:600;font-size:.85rem;color:var(--n-red);background:transparent;border:1px solid var(--n-red);border-radius:8px;padding:6px 12px;cursor:pointer;box-shadow:0 0 14px rgba(255,77,109,.25)}
+.monitor__btn:hover{background:rgba(255,77,109,.12)}
+.monitor__body{display:grid;grid-template-columns:minmax(0,1fr) 150px}
+.monitor__screen{position:relative;height:300px;background-color:#030607;
+  background-image:linear-gradient(rgba(57,255,136,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(57,255,136,.07) 1px,transparent 1px),linear-gradient(rgba(57,255,136,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(57,255,136,.03) 1px,transparent 1px);
+  background-size:50px 50px,50px 50px,10px 10px,10px 10px}
+.monitor__screen canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.sweep{position:absolute;top:0;bottom:0;left:0;width:2px;z-index:2;background:linear-gradient(transparent,rgba(255,255,255,.8),transparent);box-shadow:0 0 12px rgba(57,255,136,.8);pointer-events:none}
+.lane-tag{position:absolute;left:10px;z-index:1;font-family:var(--f-mono);font-size:.62rem;letter-spacing:.12em;opacity:.85}
+.monitor__side{display:grid;grid-template-rows:repeat(3,1fr);border-left:1px solid var(--n-line)}
+.read{padding:10px 14px;display:grid;align-content:center;gap:0;border-bottom:1px solid var(--n-line)}
+.read:last-child{border-bottom:0}
+.read span{font-family:var(--f-mono);font-size:.66rem;letter-spacing:.12em;color:var(--n-muted)}
+.read strong{font-family:var(--f-mono);font-size:2.1rem;font-weight:500;line-height:1.05;font-variant-numeric:tabular-nums}
+.read small{font-family:var(--f-mono);font-size:.7rem;color:var(--n-muted)}
+.read--hr strong{color:var(--n-ecg);text-shadow:0 0 14px rgba(57,255,136,.7)}
+.read--spo2 strong{color:var(--n-cyan);text-shadow:0 0 14px rgba(43,228,255,.7)}
+.read--g strong{color:var(--n-yel);text-shadow:0 0 14px rgba(255,210,63,.6)}
+.monitor__status{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap;padding:12px 14px;border-top:1px solid var(--n-line);font-family:var(--f-mono);font-size:.8rem;color:var(--n-muted)}
+.monitor__status strong{color:var(--n-ecg);letter-spacing:.1em;font-weight:500;text-shadow:0 0 10px rgba(57,255,136,.6)}
+.monitor[data-state="alert"] .monitor__status strong{color:var(--n-red);text-shadow:0 0 12px rgba(255,77,109,.8)}
+@media (prefers-reduced-motion:no-preference){.monitor[data-state="alert"] .monitor__status strong{animation:blink 1s steps(2) infinite}@keyframes blink{50%{opacity:.35}}}
+
+.flow{list-style:none;margin:0 0 20px;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.flow__step{border:1px solid var(--n-line);border-radius:12px;padding:14px;display:grid;gap:4px;align-content:start;background:var(--n-panel);transition:border-color .3s, box-shadow .3s}
+.flow__k{font-family:var(--f-mono);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--n-muted)}
+.flow__step strong{font-family:var(--f-display);color:#fff}
+.flow__step>span:last-child{font-size:.86rem;color:var(--n-muted);line-height:1.45}
+.flow__step.is-on .flow__k{color:var(--n-ecg)}
+.flow__step.is-now{border-color:var(--n-ecg);box-shadow:0 0 0 1px var(--n-ecg),0 0 24px rgba(57,255,136,.25)}
+.monitor[data-state="alert"] ~ .flow .flow__step.is-now{border-color:var(--n-red);box-shadow:0 0 0 1px var(--n-red),0 0 24px rgba(255,77,109,.3)}
+.monitor[data-state="alert"] ~ .flow .flow__step.is-now .flow__k{color:var(--n-red)}
+
+.signals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:24px}
+.sig{border-radius:12px;padding:16px;background:var(--n-panel);border:1px solid var(--n-line);border-top:2px solid;display:grid;gap:6px;align-content:start}
+.sig p{font-size:.9rem;color:var(--n-muted);line-height:1.5}
+.sig__k{font-family:var(--f-display);font-weight:700;color:#fff}
+.sig--hr{border-top-color:var(--n-ecg)}.sig--spo2{border-top-color:var(--n-cyan)}.sig--g{border-top-color:var(--n-yel)}
+
+@media (max-width:900px){.flow,.signals{grid-template-columns:repeat(2,minmax(0,1fr))}.monitor__body{grid-template-columns:1fr}.monitor__side{grid-template-columns:repeat(3,1fr);grid-template-rows:none;border-left:0;border-top:1px solid var(--n-line)}.read{border-bottom:0;border-right:1px solid var(--n-line)}.read:last-child{border-right:0}.monitor__screen{height:240px}}
+@media (max-width:560px){.flow,.signals{grid-template-columns:1fr}.read strong{font-size:1.6rem}.monitor__btn{margin-left:0}}
+
+/* scroll-driven growth for the benchmark bars, where supported; static elsewhere */
+@supports (animation-timeline: view()){
+  @media (prefers-reduced-motion:no-preference){
+    .bar__fill,.ext__bar span{transform-origin:left;animation:grow linear both;animation-timeline:view();animation-range:entry 10% cover 35%}
+    @keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  }
+}
+
+/* hero punch */
+main>.wrap{position:relative}
+main>.wrap::before{content:"";position:absolute;inset:-40px 0 auto auto;width:60%;height:120%;z-index:-1;pointer-events:none;
+  background:radial-gradient(closest-side, color-mix(in srgb, var(--leaf) 22%, transparent), transparent 70%),radial-gradient(closest-side at 70% 80%, color-mix(in srgb, var(--papaya) 16%, transparent), transparent 70%)}
+.portrait::before{content:"";position:absolute;inset:-14px;border-radius:26px;z-index:-1;background:conic-gradient(from 200deg, var(--leaf), #39FF88, #2BE4FF, var(--papaya), var(--leaf));filter:blur(22px);opacity:.45}
+.chip-float{position:absolute;z-index:2;font-family:var(--f-display);font-size:.85rem;font-weight:600;padding:8px 12px;border-radius:99px;background:var(--surface);color:var(--ink);border:1px solid var(--line);box-shadow:0 10px 30px -12px rgba(15,42,28,.5);text-decoration:none;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.chip-float b{color:var(--leaf);font-weight:800}
+.chip-float--a{top:22px;left:-28px}
+.chip-float--b{top:76px;right:-22px;background:#05090A;color:#E6F4F1;border-color:#1B2A2D}
+.chip-float--b i,.nav-live span{width:8px;height:8px;border-radius:50%;background:#39FF88;box-shadow:0 0 10px #39FF88;display:inline-block}
+.nav-live{display:inline-flex;align-items:center;gap:6px}
+@media (prefers-reduced-motion:no-preference){.chip-float--b i,.nav-live span{animation:pulse 1.6s ease-in-out infinite}@keyframes pulse{50%{opacity:.3;transform:scale(.7)}}}
+@media (max-width:900px){.chip-float--a{left:10px}.chip-float--b{right:10px}}
+.s-num{font-size:1rem;font-weight:500}
+
+
+:root[data-mode="light"]{
+  --bg:#F3F6F1; --surface:#FFFFFF; --ink:#13231B; --muted:#55665C; --line:#D5DED6;
+  --leaf:#2D6B45; --leaf-soft:#E1EDE3; --papaya:#A3461A; --papaya-soft:#FBE7DA; --ph:#8A5A00; --ph-bg:#FFF6DD;
+  --bad:#A32A1A; --good:#2D6B45; --deep:#0F2A1C; --on-deep:#EAF3EC;
+
+  --bg-2:#EAF0E8; --surface-2:#F7FAF6; --cyan:#0E7C8C; --yel:#8A5A00; --red:#A32A1A; --on-accent:#FFFFFF;
+  --glow-g:none; --glow-c:none; --glow-o:none; color-scheme:light}
+
+/* mode switch */
+.mode{font-family:var(--f-mono);font-size:.75rem;letter-spacing:.06em;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:99px;padding:5px 10px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.mode:hover{border-color:var(--leaf)}
+.mode i{width:10px;height:10px;border-radius:50%;background:var(--leaf);box-shadow:0 0 8px var(--leaf)}
+:root[data-mode="light"] .mode i{background:linear-gradient(90deg,#05090A 50%,#39FF88 50%);box-shadow:none;border:1px solid #13231B}
+.top__right{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+
+/* ===== Neon pass (default mode) ===== */
+:root:not([data-mode="light"]) body{background:var(--bg);background-image:radial-gradient(1100px 600px at 85% -5%, rgba(57,255,136,.09), transparent 60%),radial-gradient(900px 600px at -10% 30%, rgba(43,228,255,.06), transparent 60%);background-attachment:fixed}
+:root:not([data-mode="light"]) .top{background:rgba(5,9,10,.78);border-bottom-color:var(--line)}
+:root:not([data-mode="light"]) .brand{color:#fff}
+:root:not([data-mode="light"]) .brand::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--leaf);box-shadow:var(--glow-g);margin-right:8px;vertical-align:2px}
+:root:not([data-mode="light"]) .top nav a:hover{color:var(--leaf);text-shadow:0 0 12px rgba(57,255,136,.6)}
+:root:not([data-mode="light"]) h1,:root:not([data-mode="light"]) h2{color:#fff}
+:root:not([data-mode="light"]) h2{text-shadow:0 0 28px rgba(57,255,136,.22)}
+:root:not([data-mode="light"]) .btn{background:transparent;color:var(--ink);border-color:var(--line)}
+:root:not([data-mode="light"]) .btn:hover{border-color:var(--leaf);box-shadow:var(--glow-g)}
+:root:not([data-mode="light"]) .btn--primary{background:var(--leaf);border-color:var(--leaf);color:var(--on-accent);box-shadow:var(--glow-g)}
+:root:not([data-mode="light"]) a.btn--primary{color:var(--on-accent)}
+:root:not([data-mode="light"]) .label{color:var(--muted)}
+:root:not([data-mode="light"]) .s-num{color:var(--leaf);text-shadow:var(--glow-g)}
+:root:not([data-mode="light"]) section.s{border-top:1px solid var(--line)}
+:root:not([data-mode="light"]) section.s:nth-of-type(even){background:linear-gradient(180deg, var(--bg-2), transparent 70%);margin-inline:calc(-1 * max(16px, env(safe-area-inset-left, 0px)));padding-inline:max(16px, env(safe-area-inset-left, 0px))}
+:root:not([data-mode="light"]) /* hero: monitor grid behind */
+.hero{position:relative}
+:root:not([data-mode="light"]) .hero::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background-image:linear-gradient(rgba(57,255,136,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(57,255,136,.06) 1px,transparent 1px);background-size:48px 48px;
+  -webkit-mask-image:radial-gradient(ellipse at 30% 40%, #000 20%, transparent 70%);mask-image:radial-gradient(ellipse at 30% 40%, #000 20%, transparent 70%)}
+:root:not([data-mode="light"]) .hero h1 em{color:var(--leaf);background:none;text-shadow:0 0 18px rgba(57,255,136,.55),0 0 48px rgba(57,255,136,.25)}
+:root:not([data-mode="light"]) .hero__stats{border-color:var(--line)}
+:root:not([data-mode="light"]) .hero__stats>div+div{border-color:var(--line)}
+:root:not([data-mode="light"]) .hs-n{color:var(--leaf);text-shadow:var(--glow-g)}
+:root:not([data-mode="light"]) .hero__stats>div:nth-child(2) .hs-n{color:var(--cyan);text-shadow:var(--glow-c)}
+:root:not([data-mode="light"]) .hero__stats>div:nth-child(3) .hs-n{color:var(--papaya);text-shadow:var(--glow-o)}
+:root:not([data-mode="light"]) .portrait img{box-shadow:0 0 0 1px rgba(57,255,136,.25),0 30px 80px -20px rgba(57,255,136,.35)}
+:root:not([data-mode="light"]) .portrait::before{opacity:.6}
+:root:not([data-mode="light"]) .portrait figcaption{background:rgba(5,9,10,.72);color:#fff;border:1px solid rgba(57,255,136,.25)}
+:root:not([data-mode="light"]) .chip-float{background:rgba(5,9,10,.85);color:#fff;border-color:rgba(57,255,136,.3);box-shadow:var(--glow-g)}
+:root:not([data-mode="light"]) .chip-float b{color:var(--leaf)}
+:root:not([data-mode="light"]) .strip{background:#000;border-block:1px solid rgba(57,255,136,.25);box-shadow:0 0 30px rgba(57,255,136,.12)}
+:root:not([data-mode="light"]) /* panels */
+.facts>div,:root:not([data-mode="light"]) .leaf,:root:not([data-mode="light"]) .card,:root:not([data-mode="light"]) .contact a,:root:not([data-mode="light"]) .contact div,:root:not([data-mode="light"]) .chart,:root:not([data-mode="light"]) .duo--tight ul,:root:not([data-mode="light"]) .flow__step{background:var(--surface);border-color:var(--line)}
+:root:not([data-mode="light"]) .facts>div{border-left:2px solid var(--leaf)}
+:root:not([data-mode="light"]) .facts>div:nth-child(2){border-left-color:var(--cyan)}
+:root:not([data-mode="light"]) .facts>div:nth-child(3){border-left-color:var(--papaya)}
+:root:not([data-mode="light"]) .facts strong{color:#fff}
+:root:not([data-mode="light"]) .facts--3>div:nth-child(1) strong{color:var(--leaf);text-shadow:var(--glow-g)}
+:root:not([data-mode="light"]) .doi{background:linear-gradient(90deg, rgba(57,255,136,.18), rgba(43,228,255,.12));border:1px solid var(--leaf);color:#fff;box-shadow:var(--glow-g)}
+:root:not([data-mode="light"]) .doi .label{color:var(--leaf)}
+:root:not([data-mode="light"]) .leaf{transition:border-color .25s, box-shadow .25s, transform .25s}
+:root:not([data-mode="light"]) .leaf:hover{border-color:var(--leaf);box-shadow:var(--glow-g);transform:translateY(-3px)}
+:root:not([data-mode="light"]) .leaf figcaption{background:var(--surface)}
+:root:not([data-mode="light"]) .leaf strong{color:#fff}
+:root:not([data-mode="light"]) .leaf__type{color:var(--papaya)}
+:root:not([data-mode="light"]) .leaf--ok .leaf__type{color:var(--leaf)}
+:root:not([data-mode="light"]) /* benchmark */
+.chart{box-shadow:0 30px 80px -40px rgba(57,255,136,.3)}
+:root:not([data-mode="light"]) .bar--top{background:rgba(57,255,136,.05)}
+:root:not([data-mode="light"]) .bar--head{border-color:var(--line)}
+:root:not([data-mode="light"]) .bar__name{color:#fff}
+:root:not([data-mode="light"]) .bar__track{background:rgba(255,255,255,.05)}
+:root:not([data-mode="light"]) .bar__fill{background:linear-gradient(90deg, rgba(43,228,255,.55), rgba(57,255,136,.75))}
+:root:not([data-mode="light"]) .bar--best .bar__fill{background:linear-gradient(90deg, var(--cyan), var(--leaf));box-shadow:var(--glow-g)}
+:root:not([data-mode="light"]) .bar__err,:root:not([data-mode="light"]) .bar__err::before,:root:not([data-mode="light"]) .bar__err::after{background:#fff}
+:root:not([data-mode="light"]) .bar--best .bar__val{color:var(--leaf);text-shadow:var(--glow-g)}
+:root:not([data-mode="light"]) .key{background:rgba(57,255,136,.15);border-color:rgba(57,255,136,.4)}
+:root:not([data-mode="light"]) /* external */
+.ext__n{color:var(--leaf);text-shadow:var(--glow-g)}
+:root:not([data-mode="light"]) .ext__bar{background:rgba(255,255,255,.06)}
+:root:not([data-mode="light"]) .ext__bar span{background:var(--leaf);box-shadow:var(--glow-g)}
+:root:not([data-mode="light"]) .ext__item:nth-child(2) .ext__n{color:var(--cyan);text-shadow:var(--glow-c)}
+:root:not([data-mode="light"]) .ext__item:nth-child(2) .ext__bar span{background:var(--cyan);box-shadow:var(--glow-c)}
+:root:not([data-mode="light"]) .ext__item:nth-child(3) .ext__n{color:var(--papaya);text-shadow:var(--glow-o)}
+:root:not([data-mode="light"]) .ext__item:nth-child(3) .ext__bar span{background:var(--papaya);box-shadow:var(--glow-o)}
+:root:not([data-mode="light"]) .cam{background:#020405;border:1px solid var(--line);box-shadow:0 0 0 1px rgba(255,77,109,.08),0 30px 80px -30px rgba(255,159,90,.25)}
+:root:not([data-mode="light"]) .cam img{border:1px solid var(--line)}
+:root:not([data-mode="light"]) /* detection */
+.det-grid img{border-color:var(--line);transition:box-shadow .25s,border-color .25s}
+:root:not([data-mode="light"]) .det-grid figure:hover img{border-color:var(--papaya);box-shadow:var(--glow-o)}
+:root:not([data-mode="light"]) .fusion img{border-color:var(--line);box-shadow:0 0 0 6px var(--surface),0 0 0 7px var(--line)}
+:root:not([data-mode="light"]) .fusion strong{color:var(--leaf)}
+:root:not([data-mode="light"]) /* plantsense pipeline */
+.st{border-top-color:var(--leaf);box-shadow:0 -6px 16px -10px rgba(57,255,136,.8)}
+:root:not([data-mode="light"]) .st h3{color:#fff}
+:root:not([data-mode="light"]) .st .mono{color:var(--leaf)}
+:root:not([data-mode="light"]) /* cards & tags */
+.card{transition:border-color .25s, box-shadow .25s}
+:root:not([data-mode="light"]) .card:hover{border-color:var(--leaf);box-shadow:var(--glow-g)}
+:root:not([data-mode="light"]) .card h3{color:#fff}
+:root:not([data-mode="light"]) .tag{background:var(--papaya-soft);color:var(--papaya);border:1px solid rgba(255,159,90,.35)}
+:root:not([data-mode="light"]) .tag--leaf{background:var(--leaf-soft);color:var(--leaf);border-color:rgba(57,255,136,.35)}
+:root:not([data-mode="light"]) .pub{border-left-color:var(--leaf);box-shadow:-8px 0 18px -14px rgba(57,255,136,.9)}
+:root:not([data-mode="light"]) .pub h3{color:#fff}
+:root:not([data-mode="light"]) .pub .meta strong{color:var(--leaf)}
+:root:not([data-mode="light"]) .chip{background:var(--surface);border-color:var(--line);color:var(--ink)}
+:root:not([data-mode="light"]) .chip:hover{border-color:var(--cyan);color:var(--cyan)}
+:root:not([data-mode="light"]) .edu strong{color:#fff}
+:root:not([data-mode="light"]) .contact a:hover{border-color:var(--leaf);box-shadow:var(--glow-g)}
+:root:not([data-mode="light"]) .contact .label{color:var(--leaf)}
+:root:not([data-mode="light"]) footer{border-top-color:var(--line)}
+:root:not([data-mode="light"]) .ph{color:var(--ph);background:var(--ph-bg);border-color:var(--ph)}
+:root:not([data-mode="light"]) .neon{background:radial-gradient(1200px 500px at 80% 0%, rgba(43,228,255,.10), transparent 60%),radial-gradient(900px 500px at 0% 100%, rgba(57,255,136,.08), transparent 60%),#030607}
+
+@media (max-width:560px){.top .wrap{position:relative}.top__right{display:block}.mode{position:absolute;right:0;top:10px}}
+
+/* engineering projects */
+.proj-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.proj{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px;display:grid;gap:12px;align-content:start;position:relative;overflow:hidden;transition:border-color .25s, box-shadow .25s, transform .25s}
+.proj:hover{border-color:var(--leaf);transform:translateY(-2px)}
+.proj--wide{grid-column:1/-1}
+.proj h3{font-size:1.25rem}
+.proj p{font-size:.95rem;color:var(--muted)}
+.proj__top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.proj__status{font-family:var(--f-mono);font-size:.72rem;display:inline-flex;align-items:center;gap:6px;color:var(--leaf)}
+.proj__status i{width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor}
+.proj__status--wip{color:var(--yel, #8A5A00)}
+.proj__status--code{color:var(--cyan, #0E7C8C)}
+.proj__pts{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.proj__pts li{font-size:.9rem;color:var(--muted);padding-left:14px;border-left:2px solid var(--line);line-height:1.45}
+.proj__pts b{display:block;color:var(--ink);font-family:var(--f-display);font-weight:600;font-size:.95rem}
+.proj__links{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:4px}
+.proj__note{color:var(--muted)}
+.proj--feature::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,var(--leaf),var(--cyan, var(--leaf)),var(--papaya))}
+:root:not([data-mode="light"]) .proj:hover{box-shadow:var(--glow-g)}
+:root:not([data-mode="light"]) .proj h3{color:#fff}
+:root:not([data-mode="light"]) .proj__pts li{border-left-color:rgba(57,255,136,.35)}
+:root:not([data-mode="light"]) .proj__pts b{color:#fff}
+@media (max-width:900px){.proj-grid{grid-template-columns:1fr}}
+
+/* ===== audit pass: navigation, hero photo, projects, contact ===== */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.top nav a{position:relative;padding-block:4px}
+.top nav a[aria-current]{color:var(--ink)}
+.top nav a[aria-current]::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:2px;border-radius:2px;background:var(--leaf)}
+:root:not([data-mode="light"]) .top nav a[aria-current]{color:var(--leaf);text-shadow:0 0 12px rgba(57,255,136,.5)}
+:root:not([data-mode="light"]) .top nav a[aria-current]::after{box-shadow:var(--glow-g)}
+.top nav a.nav-cta{color:var(--leaf);border:1px solid color-mix(in srgb, var(--leaf) 55%, transparent);border-radius:99px;padding:3px 12px}
+.top nav a.nav-cta:hover{background:var(--leaf-soft)}
+.top nav a.nav-cta[aria-current]::after{display:none}
+@media (max-width:900px){html{scroll-padding-top:110px}}
+@media (max-width:560px){
+  .top nav{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent);padding-right:28px}
+  .top nav a{padding-block:8px}
+}
+
+/* hero photo: graded into the lab palette, with HUD corners */
+.portrait::after{content:"";position:absolute;inset:0;border-radius:18px;pointer-events:none;z-index:1;
+  background:linear-gradient(180deg, rgba(5,9,10,0) 55%, rgba(5,9,10,.55) 100%)}
+.portrait figcaption,.portrait .chip-float{z-index:2}
+.portrait .hud{position:absolute;inset:10px;z-index:1;pointer-events:none;border-radius:12px;
+  background:
+   linear-gradient(var(--leaf),var(--leaf)) top left/22px 2px no-repeat,linear-gradient(var(--leaf),var(--leaf)) top left/2px 22px no-repeat,
+   linear-gradient(var(--leaf),var(--leaf)) top right/22px 2px no-repeat,linear-gradient(var(--leaf),var(--leaf)) top right/2px 22px no-repeat;opacity:.85}
+:root:not([data-mode="light"]) .portrait img{filter:saturate(.8) contrast(1.06) brightness(.94)}
+:root:not([data-mode="light"]) .portrait::after{background:linear-gradient(180deg, rgba(43,228,255,.06), rgba(5,9,10,0) 40%, rgba(5,9,10,.6) 100%),radial-gradient(120% 80% at 50% 0%, transparent 60%, rgba(57,255,136,.10))}
+:root[data-mode="light"] .portrait .hud{display:none}
+:root[data-mode="light"] .portrait::after{display:none}
+
+/* projects: lead row, then the rest */
+.proj-grid--lead{grid-template-columns:repeat(2,minmax(0,1fr))}
+.proj--lead{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px 36px;padding:28px}
+.proj__main,.proj__side{display:grid;gap:14px;align-content:start}
+.proj--lead h3{font-size:1.5rem}
+.proj-sub{margin:34px 0 12px}
+.proj-grid--3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.proj-grid--3 .proj{padding:20px}
+.proj-grid--3 .proj h3{font-size:1.1rem}
+.proj__more{font-family:var(--f-display);font-size:.92rem;font-weight:600}
+.tag--cyan{background:color-mix(in srgb, var(--cyan) 12%, transparent);color:var(--cyan);border:1px solid color-mix(in srgb, var(--cyan) 35%, transparent)}
+@media (max-width:1000px){.proj-grid--3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:900px){
+  .proj-grid--lead,.proj-grid--3{grid-template-columns:1fr}
+  .proj--lead{grid-template-columns:1fr;padding:22px}
+
+}
+
+/* publications links */
+.pub__links{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:10px;font-family:var(--f-display);font-size:.92rem;font-weight:600}
+
+/* contact */
+.contact-main{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;padding:24px;border:1px solid var(--line);border-radius:14px;background:var(--surface);margin-bottom:14px}
+.contact-mail{display:block;font-family:var(--f-display);font-weight:700;font-size:clamp(1.15rem,2.6vw,1.6rem);color:var(--ink);text-decoration:none;overflow-wrap:anywhere;margin-top:4px}
+.contact-mail:hover{color:var(--leaf)}
+.contact-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.contact-actions .btn{cursor:pointer}
+.copy-ok{color:var(--leaf);min-width:5ch}
+.edu__note{color:var(--leaf);font-size:.9rem}
+:root:not([data-mode="light"]) .contact-main{border-color:rgba(57,255,136,.3);box-shadow:0 0 40px -18px rgba(57,255,136,.5)}
+@media (max-width:560px){.contact-main{padding:18px}.contact-actions .btn{flex:1 1 auto;text-align:center}}
+:root:not([data-mode="light"]) .tag--cyan{background:rgba(43,228,255,.1);color:var(--cyan);border-color:rgba(43,228,255,.35)}
+.top nav{align-items:center}
+@media (max-width:560px){.top nav a.nav-cta{padding:3px 12px;line-height:1.5}}
+@media (min-width:561px) and (max-width:1100px){
+  .top .wrap{flex-wrap:nowrap}
+  .top__right{flex-wrap:nowrap;min-width:0;flex:1 1 auto;justify-content:flex-end}
+  .top nav{flex-wrap:nowrap;overflow-x:auto;min-width:0;scrollbar-width:none;padding-right:28px;
+    -webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
+  .top nav a{white-space:nowrap}
+  .mode{flex:none}
+}
+@media (max-width:1200px){.chip-float--a{left:10px}.chip-float--b{right:10px}}
+
+/* ===== engineering case studies ===== */
+.eng-sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.eng-sum>div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;gap:4px}
+.eng-sum strong{font-family:var(--f-display);font-weight:800;font-size:2rem;line-height:1;color:var(--leaf)}
+.eng-sum span{font-size:.88rem;color:var(--muted);line-height:1.4}
+.eng-jump{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px}
+.eng-jump a{font-family:var(--f-mono);font-size:.78rem;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:5px 12px}
+.eng-jump a:hover{border-color:var(--leaf);color:var(--leaf)}
+.case{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:28px;margin-bottom:18px;overflow:hidden;scroll-margin-top:90px}
+.case::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,var(--leaf),var(--cyan),var(--papaya))}
+.case__head{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:start;margin-bottom:22px}
+.case__num{font-family:var(--f-mono);font-size:.95rem;color:var(--leaf);border:1px solid color-mix(in srgb, var(--leaf) 45%, transparent);border-radius:10px;padding:8px 10px;line-height:1}
+.case__title{display:grid;gap:10px}
+.case__title h3{font-size:clamp(1.35rem,2.6vw,1.8rem);font-weight:700;letter-spacing:-.01em}
+.case__sum{font-size:1.05rem;color:var(--muted);max-width:68ch}
+.case__grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px}
+.case__story{display:grid;gap:18px;align-content:start}
+.case__story p{font-size:.98rem;color:var(--muted);margin-top:4px;max-width:64ch}
+.case__flow{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.case__flow li{border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;gap:3px;background:var(--bg)}
+.case__flow .mono{color:var(--leaf);font-size:.72rem}
+.case__flow strong{font-family:var(--f-display);font-size:.98rem;font-weight:650;color:var(--ink)}
+.case__flow li>span:last-child{font-size:.86rem;color:var(--muted);line-height:1.4}
+.case__side{display:grid;gap:18px;align-content:start}
+.case__side .label{display:block;margin-bottom:8px}
+.case__facts{display:grid;gap:10px}
+.case__facts>div{display:grid;grid-template-columns:minmax(84px,auto) minmax(0,1fr);gap:12px;align-items:baseline;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
+.case__facts strong{font-family:var(--f-display);font-weight:800;font-size:1.35rem;color:var(--leaf);line-height:1.1}
+.case__facts span{font-size:.88rem;color:var(--muted);line-height:1.4}
+.case__facts>div:nth-child(2) strong{color:var(--cyan)}
+.case__facts>div:nth-child(3) strong{color:var(--papaya)}
+#eng-research{margin-bottom:18px;scroll-margin-top:90px}
+:root:not([data-mode="light"]) .case{box-shadow:0 0 60px -40px rgba(57,255,136,.6)}
+:root:not([data-mode="light"]) .case__title h3{color:#fff}
+:root:not([data-mode="light"]) .case__num{box-shadow:var(--glow-g);text-shadow:var(--glow-g)}
+:root:not([data-mode="light"]) .case__facts strong{text-shadow:0 0 14px currentColor}
+:root:not([data-mode="light"]) .eng-sum strong{text-shadow:var(--glow-g)}
+:root:not([data-mode="light"]) .eng-sum>div:nth-child(2) strong{color:var(--cyan);text-shadow:var(--glow-c)}
+:root:not([data-mode="light"]) .eng-sum>div:nth-child(3) strong{color:var(--papaya);text-shadow:var(--glow-o)}
+:root:not([data-mode="light"]) .case__flow li{background:rgba(255,255,255,.015)}
+@media (max-width:900px){.case__grid{grid-template-columns:1fr}.case{padding:22px}}
+@media (max-width:560px){.eng-sum{grid-template-columns:1fr}.case__flow{grid-template-columns:1fr}.case__head{grid-template-columns:1fr;gap:10px}.case__num{justify-self:start}.case{padding:18px}}
+
+/* ===== about, skills, timeline ===== */
+.about{align-items:start}
+.about__card{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:20px;display:grid;gap:12px}
+.about__card ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.about__card li{font-size:.92rem;color:var(--muted);line-height:1.4;padding-left:12px;border-left:2px solid var(--leaf)}
+.about__card b{display:block;color:var(--ink);font-family:var(--f-display);font-weight:600}
+.about__card .btn{justify-self:start}
+.skills-h{margin:34px 0 12px}
+.skills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.skill{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--surface);display:grid;gap:10px;align-content:start}
+.skill--office{border-color:color-mix(in srgb, var(--papaya) 45%, var(--line))}
+.tl-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}
+.tl-h{margin-bottom:14px}
+.tl{list-style:none;margin:0;padding:0 0 0 18px;border-left:2px solid var(--line);display:grid;gap:22px}
+.tl li{position:relative;display:grid;gap:3px}
+.tl li::before{content:"";position:absolute;left:-25px;top:5px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--leaf)}
+.tl__when{font-family:var(--f-mono);font-size:.75rem;color:var(--leaf);letter-spacing:.04em}
+.tl strong{font-family:var(--f-display);font-size:1.08rem;font-weight:650}
+.tl__where{font-size:.92rem;color:var(--muted);line-height:1.45}
+.tl__badge{justify-self:start;margin-top:4px;font-family:var(--f-mono);font-size:.78rem;padding:3px 10px;border-radius:99px;border:1px solid color-mix(in srgb, var(--leaf) 45%, transparent);color:var(--leaf)}
+.tl__note{font-size:.9rem;color:var(--muted);line-height:1.45;margin-top:2px}
+.extra{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:34px}
+.extra>div{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--surface)}
+.extra ul{margin:8px 0 0;padding-left:18px;display:grid;gap:6px;font-size:.9rem;color:var(--muted);line-height:1.45}
+.btn--cv span{font-weight:800}
+:root:not([data-mode="light"]) .tl li::before{box-shadow:var(--glow-g)}
+:root:not([data-mode="light"]) .tl strong{color:#fff}
+:root:not([data-mode="light"]) .about__card{border-color:rgba(57,255,136,.3);box-shadow:0 0 40px -20px rgba(57,255,136,.5)}
+:root:not([data-mode="light"]) .about__card b{color:#fff}
+:root:not([data-mode="light"]) .extra .label,:root:not([data-mode="light"]) .skill .label{color:var(--leaf)}
+:root:not([data-mode="light"]) .skill--office .label{color:var(--papaya)}
+@media (max-width:900px){.skills,.tl-grid,.extra{grid-template-columns:1fr}}
+
+</style>
+
+<a class="skip" href="#research">Skip to the research</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top">Zubayer Ahmad</a>
+    <div class="top__right">
+    <nav aria-label="Sections">
+      <a href="#research">Research</a>
+      <a href="#results">Results</a>
+      <a href="#detection">Detection</a>
+      <a href="#plantsense">PlantSense AI</a>
+      <a href="#nanosense" class="nav-live"><span aria-hidden="true"></span>NanoSense</a>
+      <a href="#projects">Engineering</a>
+      <a href="#about">About</a>
+      <a href="#contact" class="nav-cta">Contact</a>
+    </nav>
+    <button type="button" class="mode" id="mode" aria-label="Switch between neon and light look"><i aria-hidden="true"></i><span id="mode-label">Light</span></button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <div class="wrap">
+    <div class="hero">
+      <div class="hero__text">
+        <p class="label">B.Sc. thesis defended · CSE, Dhaka International University · 2026</p>
+        <h1>Teaching machines to read a <em>papaya leaf</em></h1>
+        <p class="lede">I am Zubayer Ahmad, a software engineer and machine learning researcher from Dhaka. Our team photographed 4,436 papaya leaves in the field, benchmarked ten deep learning models on them, and turned the top scorer into a free app farmers can use in Bangla and English.</p>
+        <div class="hero__stats" role="list">
+          <div role="listitem"><span class="hs-n">97.75<small>%</small></span><span class="hs-l">test accuracy, MaxViT-Tiny</span></div>
+          <div role="listitem"><span class="hs-n">4,436</span><span class="hs-l">field photos, 6 classes</span></div>
+          <div role="listitem"><span class="hs-n">10<small>×3</small></span><span class="hs-l">models × random seeds</span></div>
+        </div>
+        <div class="cta">
+          <a class="btn btn--primary" href="#research">See the research</a>
+          <a class="btn" href="https://plantsense-ai.vercel.app" target="_blank" rel="noopener">Try the live model</a>
+          <a class="btn btn--cv" href="Zubayer-Ahmad-CV.pdf" download><span aria-hidden="true">↓</span> Download CV</a>
+        </div>
+      </div>
+      <figure class="portrait">
+        <img src="img/zubayer-ahmad.jpg" alt="Zubayer Ahmad in a black suit, holding the thesis book in front of the Department of Computer Science and Engineering sign at Dhaka International University" width="900" height="985" fetchpriority="high">
+        <span class="hud" aria-hidden="true"></span>
+        <span class="chip-float chip-float--a"><b>97.75%</b> test accuracy</span>
+        <a class="chip-float chip-float--b" href="#nanosense"><i aria-hidden="true"></i>NanoSense live monitor</a>
+        <figcaption><span class="label">Zubayer Ahmad</span>Software engineering · ML · computer vision</figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <div class="strip" aria-hidden="true">
+    <div class="strip__track"><img src="img/strip-00.jpg" alt="" width="240" height="240" loading="lazy" decoding="async"><img src="img/strip-01.jpg" alt="" width="240" height="240" loading="lazy" decoding="async"><img src="img/strip-02.jpg" alt="" width="240" height="240" loading="lazy" decoding="async"><img src="img/strip-03.jpg" alt="" width="240" height="240" loading="lazy" decoding="async"><img src="img/strip-04.jpg" alt="" width="240" height="240" loading="lazy" decoding="async"><img src="img/strip-05.jpg" alt="" width="240" height="240" loading="lazy" decoding="async"><img src="img/strip-06.jpg" alt="" width="240" height="240" loading="lazy" decoding="async"><img src="img/strip-07.jpg" alt="" width="240" height="240" loading="lazy" decoding="async"><img src="img/strip-08.jpg" alt="" width="240" height="240" loading="lazy" decoding="async"><img src="img/strip-09.jpg" alt="" width="240" height="240" loading="lazy" decoding="async"><img src="img/strip-10.jpg" alt="" width="240" height="240" loading="lazy" decoding="async"><img src="img/strip-11.jpg" alt="" width="240" height="240" loading="lazy" decoding="async"><img src="img/strip-12.jpg" alt="" width="240" height="240" loading="lazy" decoding="async"><img src="img/strip-13.jpg" alt="" width="240" height="240" loading="lazy" decoding="async"><img src="img/strip-14.jpg" alt="" width="240" height="240" loading="lazy" decoding="async"><img src="img/strip-15.jpg" alt="" width="240" height="240" loading="lazy" decoding="async"><img src="img/strip-16.jpg" alt="" width="240" height="240" loading="lazy" decoding="async"><img src="img/strip-17.jpg" alt="" width="240" height="240" loading="lazy" decoding="async"><img src="img/strip-00.jpg" alt="" width="240" height="240" loading="lazy" decoding="async"><img src="img/strip-01.jpg" alt="" width="240" height="240" loading="lazy" decoding="async"><img src="img/strip-02.jpg" alt="" width="240" height="240" loading="lazy" decoding="async"><img src="img/strip-03.jpg" alt="" width="240" height="240" loading="lazy" decoding="async"><img src="img/strip-04.jpg" alt="" width="240" height="240" loading="lazy" decoding="async"><img src="img/strip-05.jpg" alt="" width="240" height="240" loading="lazy" decoding="async"><img src="img/strip-06.jpg" alt="" width="240" height="240" loading="lazy" decoding="async"><img src="img/strip-07.jpg" alt="" width="240" height="240" loading="lazy" decoding="async"><img src="img/strip-08.jpg" alt="" width="240" height="240" loading="lazy" decoding="async"><img src="img/strip-09.jpg" alt="" width="240" height="240" loading="lazy" decoding="async"><img src="img/strip-10.jpg" alt="" width="240" height="240" loading="lazy" decoding="async"><img src="img/strip-11.jpg" alt="" width="240" height="240" loading="lazy" decoding="async"><img src="img/strip-12.jpg" alt="" width="240" height="240" loading="lazy" decoding="async"><img src="img/strip-13.jpg" alt="" width="240" height="240" loading="lazy" decoding="async"><img src="img/strip-14.jpg" alt="" width="240" height="240" loading="lazy" decoding="async"><img src="img/strip-15.jpg" alt="" width="240" height="240" loading="lazy" decoding="async"><img src="img/strip-16.jpg" alt="" width="240" height="240" loading="lazy" decoding="async"><img src="img/strip-17.jpg" alt="" width="240" height="240" loading="lazy" decoding="async"></div>
+  </div>
+
+  <section class="s" id="research" aria-labelledby="h-research">
+    <div class="wrap">
+      <div class="s-head">
+        <span class="s-num">§1</span>
+        <h2 id="h-research">A field dataset of papaya leaves</h2>
+        <p>Several papaya leaf diseases look so alike that growers confuse them. We built a dataset from real field photos so a model could learn the difference.</p>
+      </div>
+      <div class="s-body">
+        <div class="facts" role="list">
+          <div role="listitem"><strong>4,436</strong><span>photos after removing exact and near-duplicates</span></div>
+          <div role="listitem"><strong>3,105 / 665 / 666</strong><span>train / validation / test, no image shared</span></div>
+          <div role="listitem"><strong>BARC</strong><span>labels checked by plant pathologist Dr. Md. Mahfuz Alam</span></div>
+        </div>
+        <a class="doi" href="https://doi.org/10.5281/zenodo.21833164" target="_blank" rel="noopener"><span class="label">Open dataset · Zenodo</span><span>Download the papaya leaf dataset</span><span class="mono">doi:10.5281/zenodo.21833164 ↗</span></a>
+        <div class="leaves">
+          <figure class="leaf">
+            <img src="img/leaf-anthracnose.jpg" alt="Anthracnose: example photo from the dataset" width="640" height="480" loading="lazy" decoding="async">
+            <figcaption><span class="leaf__type">Fungal</span><strong>Anthracnose</strong><span class="leaf__n">610 images</span><span class="leaf__d">Dark, sunken, water-soaked spots that grow and merge (<i>Colletotrichum gloeosporioides</i>).</span></figcaption>
+          </figure>
+          <figure class="leaf">
+            <img src="img/leaf-black-spot.jpg" alt="Black spot: example photo from the dataset" width="640" height="480" loading="lazy" decoding="async">
+            <figcaption><span class="leaf__type">Fungal</span><strong>Black spot</strong><span class="leaf__n">558 images</span><span class="leaf__d">Small angular black spots, then yellowing and leaf drop (<i>Asperisporium caricae</i>).</span></figcaption>
+          </figure>
+          <figure class="leaf">
+            <img src="img/leaf-mealybug.jpg" alt="Mealybug infestation: example photo from the dataset" width="640" height="480" loading="lazy" decoding="async">
+            <figcaption><span class="leaf__type">Pest</span><strong>Mealybug infestation</strong><span class="leaf__n">840 images</span><span class="leaf__d">White, cottony sap-sucking insects; yellowing, curling, stunting.</span></figcaption>
+          </figure>
+          <figure class="leaf">
+            <img src="img/leaf-mosaic.jpg" alt="Papaya mosaic virus: example photo from the dataset" width="640" height="480" loading="lazy" decoding="async">
+            <figcaption><span class="leaf__type">Viral</span><strong>Papaya mosaic virus</strong><span class="leaf__n">651 images</span><span class="leaf__d">Light and dark green mosaic, distorted leaves.</span></figcaption>
+          </figure>
+          <figure class="leaf">
+            <img src="img/leaf-ring-spot.jpg" alt="Ring spot virus (PRSV): example photo from the dataset" width="640" height="480" loading="lazy" decoding="async">
+            <figcaption><span class="leaf__type">Viral</span><strong>Ring spot virus (PRSV)</strong><span class="leaf__n">734 images</span><span class="leaf__d">Aphid-spread; mottling, curling and severe stunting.</span></figcaption>
+          </figure>
+          <figure class="leaf leaf--ok">
+            <img src="img/leaf-healthy.jpg" alt="Healthy leaf: example photo from the dataset" width="640" height="480" loading="lazy" decoding="async">
+            <figcaption><span class="leaf__type">Control</span><strong>Healthy leaf</strong><span class="leaf__n">1,043 images</span><span class="leaf__d">No visible disease or pest damage.</span></figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="s" id="results" aria-labelledby="h-results">
+    <div class="wrap">
+      <div class="s-head">
+        <span class="s-num">§2</span>
+        <h2 id="h-results">Ten models, one recipe, three seeds</h2>
+        <p>Every ImageNet-pretrained network was fine-tuned the same way and trained three times. Bars show mean test accuracy; the thin line is ± one standard deviation.</p>
+      </div>
+      <div class="s-body">
+        <div class="chart" role="table" aria-label="Test accuracy of ten models on 666 test images">
+          <div class="bar bar--head" role="row">
+            <span role="columnheader">Model</span>
+            <span class="bar__axis" role="columnheader" aria-label="Test accuracy"><span style="left:0.00%">93%</span><span style="left:16.67%">94%</span><span style="left:33.33%">95%</span><span style="left:50.00%">96%</span><span style="left:66.67%">97%</span><span style="left:83.33%">98%</span><span style="left:100.00%">99%</span></span>
+            <span role="columnheader">Test acc.</span>
+            <span class="bar__f1" role="columnheader">Macro F1</span>
+            <span class="bar__lat" role="columnheader">T4 latency</span>
+          </div>
+        <div class="bar bar--best bar--top" role="row">
+          <span class="bar__name" role="rowheader">MaxViT-Tiny<small>Hybrid · 30.41M params</small></span>
+          <span class="bar__track" role="cell" aria-label="97.75 ± 0.45 percent test accuracy">
+            <span class="bar__fill" style="width:79.17%"></span>
+            <span class="bar__err" style="left:71.67%;width:15.00%"></span>
+          </span>
+          <span class="bar__val" role="cell">97.75<small>± 0.45</small></span>
+          <span class="bar__f1" role="cell">97.57</span>
+          <span class="bar__lat" role="cell">26.82 ms</span>
+        </div>
+        <div class="bar bar--top" role="row">
+          <span class="bar__name" role="rowheader">ConvNeXt-Tiny<small>CNN · 27.82M params</small></span>
+          <span class="bar__track" role="cell" aria-label="97.45 ± 0.75 percent test accuracy">
+            <span class="bar__fill" style="width:74.17%"></span>
+            <span class="bar__err" style="left:61.67%;width:25.00%"></span>
+          </span>
+          <span class="bar__val" role="cell">97.45<small>± 0.75</small></span>
+          <span class="bar__f1" role="cell">97.29</span>
+          <span class="bar__lat" role="cell">6.15 ms</span>
+        </div>
+        <div class="bar bar--top" role="row">
+          <span class="bar__name" role="rowheader">CoAtNet-0<small>Hybrid · 26.67M params</small></span>
+          <span class="bar__track" role="cell" aria-label="97.20 ± 0.38 percent test accuracy">
+            <span class="bar__fill" style="width:70.00%"></span>
+            <span class="bar__err" style="left:63.67%;width:12.67%"></span>
+          </span>
+          <span class="bar__val" role="cell">97.20<small>± 0.38</small></span>
+          <span class="bar__f1" role="cell">96.99</span>
+          <span class="bar__lat" role="cell">10.5 ms</span>
+        </div>
+        <div class="bar bar--top" role="row">
+          <span class="bar__name" role="rowheader">Swin-Tiny<small>Transformer · 27.52M params</small></span>
+          <span class="bar__track" role="cell" aria-label="97.00 ± 0.40 percent test accuracy">
+            <span class="bar__fill" style="width:66.67%"></span>
+            <span class="bar__err" style="left:60.00%;width:13.33%"></span>
+          </span>
+          <span class="bar__val" role="cell">97.00<small>± 0.40</small></span>
+          <span class="bar__f1" role="cell">96.84</span>
+          <span class="bar__lat" role="cell">11.39 ms</span>
+        </div>
+        <div class="bar bar--top" role="row">
+          <span class="bar__name" role="rowheader">Xception<small>CNN · 20.82M params</small></span>
+          <span class="bar__track" role="cell" aria-label="96.60 ± 0.23 percent test accuracy">
+            <span class="bar__fill" style="width:60.00%"></span>
+            <span class="bar__err" style="left:56.17%;width:7.67%"></span>
+          </span>
+          <span class="bar__val" role="cell">96.60<small>± 0.23</small></span>
+          <span class="bar__f1" role="cell">96.36</span>
+          <span class="bar__lat" role="cell">5.75 ms</span>
+        </div>
+        <div class="bar bar--top" role="row">
+          <span class="bar__name" role="rowheader">ViT-B/16<small>Transformer · 85.8M params</small></span>
+          <span class="bar__track" role="cell" aria-label="96.55 ± 0.45 percent test accuracy">
+            <span class="bar__fill" style="width:59.17%"></span>
+            <span class="bar__err" style="left:51.67%;width:15.00%"></span>
+          </span>
+          <span class="bar__val" role="cell">96.55<small>± 0.45</small></span>
+          <span class="bar__f1" role="cell">96.30</span>
+          <span class="bar__lat" role="cell">15.76 ms</span>
+        </div>
+        <div class="bar" role="row">
+          <span class="bar__name" role="rowheader">DenseNet121<small>CNN · 6.96M params</small></span>
+          <span class="bar__track" role="cell" aria-label="96.40 ± 0.65 percent test accuracy">
+            <span class="bar__fill" style="width:56.67%"></span>
+            <span class="bar__err" style="left:45.83%;width:21.67%"></span>
+          </span>
+          <span class="bar__val" role="cell">96.40<small>± 0.65</small></span>
+          <span class="bar__f1" role="cell">96.09</span>
+          <span class="bar__lat" role="cell">16.02 ms</span>
+        </div>
+        <div class="bar" role="row">
+          <span class="bar__name" role="rowheader">EfficientNetV2-S<small>CNN · 22.16M params</small></span>
+          <span class="bar__track" role="cell" aria-label="96.05 ± 0.31 percent test accuracy">
+            <span class="bar__fill" style="width:50.83%"></span>
+            <span class="bar__err" style="left:45.67%;width:10.33%"></span>
+          </span>
+          <span class="bar__val" role="cell">96.05<small>± 0.31</small></span>
+          <span class="bar__f1" role="cell">95.70</span>
+          <span class="bar__lat" role="cell">17.09 ms</span>
+        </div>
+        <div class="bar" role="row">
+          <span class="bar__name" role="rowheader">ResNet50<small>CNN · 23.52M params</small></span>
+          <span class="bar__track" role="cell" aria-label="94.74 ± 0.75 percent test accuracy">
+            <span class="bar__fill" style="width:29.00%"></span>
+            <span class="bar__err" style="left:16.50%;width:25.00%"></span>
+          </span>
+          <span class="bar__val" role="cell">94.74<small>± 0.75</small></span>
+          <span class="bar__f1" role="cell">94.22</span>
+          <span class="bar__lat" role="cell">5.84 ms</span>
+        </div>
+        <div class="bar" role="row">
+          <span class="bar__name" role="rowheader">MobileNetV3-Large<small>CNN · 4.21M params</small></span>
+          <span class="bar__track" role="cell" aria-label="94.64 ± 0.57 percent test accuracy">
+            <span class="bar__fill" style="width:27.33%"></span>
+            <span class="bar__err" style="left:17.83%;width:19.00%"></span>
+          </span>
+          <span class="bar__val" role="cell">94.64<small>± 0.57</small></span>
+          <span class="bar__f1" role="cell">94.26</span>
+          <span class="bar__lat" role="cell">6.38 ms</span>
+        </div>
+        </div>
+        <p class="note"><span class="key"></span>Shaded rows: the top six. Bootstrap intervals and Holm-corrected McNemar tests could not separate them, so the honest claim is "MaxViT-Tiny scored highest", not "MaxViT-Tiny is best". Offline augmentation mainly helped the small networks (MobileNetV3 +1.80 pp, EfficientNetV2-S +1.20 pp) and gave transformers no consistent gain.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="s" id="external" aria-labelledby="h-ext">
+    <div class="wrap">
+      <div class="s-head">
+        <span class="s-num">§3</span>
+        <h2 id="h-ext">Does it hold up on new photos?</h2>
+        <p>We tested MaxViT-Tiny on two sets it had never seen, after checking with perceptual hashing that none of them matched the training data.</p>
+      </div>
+      <div class="s-body">
+        <div class="ext" role="list">
+          <div class="ext__item" role="listitem"><span class="ext__n">97.75%</span><span class="ext__bar"><span style="width:97.75%"></span></span><span class="ext__l">Main test set · 666 images</span></div>
+          <div class="ext__item" role="listitem"><span class="ext__n">91.91%</span><span class="ext__bar"><span style="width:91.91%"></span></span><span class="ext__l">Our own new photographs · 688 images</span></div>
+          <div class="ext__item" role="listitem"><span class="ext__n">84.20%</span><span class="ext__bar"><span style="width:84.20%"></span></span><span class="ext__l">Public online images · 1,321 images</span></div>
+        </div>
+        <p class="note" style="margin-top:12px">Mean over three seeds. Averaging the three checkpoints lifts these to 95.64% and 87.06%. The drop on online images is the domain shift a field app has to live with.</p>
+
+        <figure class="cam">
+          <div class="cam__row">
+            <div><img src="img/gradcam-0.jpg" alt="Leaf with papaya ring spot virus" width="480" height="477" loading="lazy"><span class="label">Input · true class PRSV</span></div>
+            <div><img src="img/gradcam-1.jpg" alt="Grad-CAM heat map of the original model focusing on the wrong area" width="480" height="477" loading="lazy"><span class="label bad">Original model · Mosaic, 88% ✗</span></div>
+            <div><img src="img/gradcam-2.jpg" alt="Grad-CAM heat map of the augmented model focusing on the symptom area" width="480" height="477" loading="lazy"><span class="label good">Augmented model · PRSV, 79% ✓</span></div>
+          </div>
+          <figcaption>Grad-CAM shows where MaxViT-Tiny looks. Here augmentation moved its attention and fixed a ring-spot leaf it had called mosaic.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="s" id="detection" aria-labelledby="h-det">
+    <div class="wrap">
+      <div class="s-head">
+        <span class="s-num">§4</span>
+        <h2 id="h-det">From "what" to "where": a YOLO11 detection pilot</h2>
+        <p>We drew boxes on 1,250 images by hand, following a written annotation protocol, and trained YOLO11m to find each lesion.</p>
+      </div>
+      <div class="s-body">
+        <div class="det-grid">
+          <figure><img src="img/det-black-spot.jpg" alt="YOLO11 predictions boxing black spot lesions on a papaya leaf" width="660" height="495" loading="lazy"><figcaption>Black spot lesions</figcaption></figure>
+          <figure><img src="img/det-mealybug.jpg" alt="YOLO11 predictions boxing mealybug colonies on a papaya leaf" width="660" height="498" loading="lazy"><figcaption>Mealybug colonies</figcaption></figure>
+          <figure><img src="img/det-anthracnose.jpg" alt="YOLO11 predictions boxing many anthracnose lesions on a papaya leaf" width="660" height="495" loading="lazy"><figcaption>Anthracnose, dozens of small lesions</figcaption></figure>
+        </div>
+        <div class="facts facts--3" role="list">
+          <div role="listitem"><strong>59.16%</strong><span>mAP50 overall</span></div>
+          <div role="listitem"><strong>&gt;90%</strong><span>AP50 on whole-leaf classes, but 19–31% on small lesions</span></div>
+          <div role="listitem"><strong>±17 pts</strong><span>per-class AP50 shift from re-annotating the test images alone</span></div>
+        </div>
+        <p class="note">The finding: annotation consistency, not the detector, is the main limit. That is why detection is reported as a pilot and future work.</p>
+        <figure class="fusion">
+          <img src="img/papayafusionnet.jpg" alt="PapayaFusionNet conceptual framework: a leaf image goes to classification, detection and segmentation branches, joined by cross-attention feature fusion into one disease analysis" width="1400" height="799" loading="lazy">
+          <figcaption><strong>Next: PapayaFusionNet.</strong> A proposed framework that joins classification, detection and segmentation through cross-attention, to report the disease, where its lesions are and their shape.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="s" id="plantsense" aria-labelledby="h-ps">
+    <div class="wrap">
+      <div class="s-head">
+        <span class="s-num">§5</span>
+        <h2 id="h-ps">PlantSense AI puts the model in a farmer's hand</h2>
+        <p>A free web app in English and Bangla. The model runs inside the browser, so photos never leave the phone.</p>
+      </div>
+      <div class="s-body">
+        <div class="pipe">
+          <div class="st"><span class="mono">1</span><h3>Leaf photo</h3><p>Taken or uploaded on any phone.</p></div>
+          <div class="st"><span class="mono">2</span><h3>Preprocess</h3><p>224 × 224, ImageNet normalisation, matched to Python pixel for pixel.</p></div>
+          <div class="st"><span class="mono">3</span><h3>Classify</h3><p>MaxViT-Tiny as FP16 ONNX on WebAssembly.</p></div>
+          <div class="st"><span class="mono">4</span><h3>Advise</h3><p>Disease notes, prevention and treatment in Bangla or English.</p></div>
+        </div>
+        <p class="note">FP16 storage halved the model to 62.2 MB without changing a single test prediction. A guava model (ConvNeXtV2-Tiny with separable self-attention, 99.8% test accuracy) runs in the same app.</p>
+        <div class="cta">
+          <a class="btn btn--primary" href="https://plantsense-ai.vercel.app" target="_blank" rel="noopener">Open PlantSense AI</a>
+          <a class="btn" href="https://plantsense-ai.vercel.app/bn/" target="_blank" rel="noopener" lang="bn">বাংলা সংস্করণ</a>
+          <a class="btn" href="https://github.com/MdSaihanAlam/PlantSense-AI" target="_blank" rel="noopener">Source on GitHub</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="s neon" id="nanosense" aria-labelledby="h-nano">
+    <div class="wrap">
+      <div class="s-head">
+        <span class="s-num">§6</span>
+        <h2 id="h-nano">NanoSense, a TinyML fall-detection wristband</h2>
+        <p>Falls are the second leading cause of unintentional injury deaths worldwide (WHO). The danger is often lying on the floor for hours with no one knowing. NanoSense notices and calls for help.</p>
+      </div>
+      <div class="s-body">
+        <div class="monitor" data-state="ok">
+          <div class="monitor__bar">
+            <span class="monitor__dot" aria-hidden="true"></span>
+            <span class="monitor__title">NANOSENSE · WRIST UNIT 01</span>
+            <span class="monitor__sim">Simulated signals</span>
+            <button type="button" class="monitor__btn" id="v-fall">Simulate a fall</button>
+          </div>
+          <div class="monitor__body">
+            <div class="monitor__screen">
+              <span class="lane-tag" style="top:4%;color:#39FF88">PULSE · ECG-STYLE</span>
+              <span class="lane-tag" style="top:37%;color:#2BE4FF">SpO₂ · PLETH</span>
+              <span class="lane-tag" style="top:70%;color:#FFD23F">MOTION · |a| (g)</span>
+              <span class="sweep" id="v-sweep" aria-hidden="true"></span>
+              <canvas id="vitals" role="img" aria-label="Animated vital signs: pulse, blood oxygen waveform and motion, showing what happens during a fall"></canvas>
+            </div>
+            <div class="monitor__side">
+              <div class="read read--hr"><span>HR</span><strong id="v-hr">76</strong><small>bpm</small></div>
+              <div class="read read--spo2"><span>SpO₂</span><strong id="v-spo2">98</strong><small>%</small></div>
+              <div class="read read--g"><span>PEAK</span><strong id="v-g">1.00</strong><small>g</small></div>
+            </div>
+          </div>
+          <div class="monitor__status"><strong id="v-state">MONITORING</strong><span id="v-detail">Motion and pulse read every moment, on the wrist</span></div>
+          <p class="sr-only" id="v-live" aria-live="polite"></p>
+        </div>
+        <ol class="flow" aria-label="How NanoSense handles a fall">
+          <li class="flow__step"><span class="flow__k">Sense</span><strong>Read the body</strong><span>Motion sensor and pulse-oximeter sensor stream readings continuously.</span></li>
+          <li class="flow__step"><span class="flow__k">Decide</span><strong>923-parameter model</strong><span>Runs on the ESP32 itself and decides in 2.9 ms, with no internet.</span></li>
+          <li class="flow__step"><span class="flow__k">Warn</span><strong>15-second buzzer</strong><span>Two presses cancel a false alarm. Three presses send SOS any time.</span></li>
+          <li class="flow__step"><span class="flow__k">Alert</span><strong>SMS + dashboard</strong><span>Up to 3 family members get GPS, heart rate and SpO₂. The web dashboard updates within about 15 s.</span></li>
+        </ol>
+        <div class="signals">
+          <div class="sig sig--hr"><span class="sig__k">Heart rate</span><p>A pulse sensor shines light into the skin. Each heartbeat pushes more blood under it and changes how much light comes back, so the time between peaks gives beats per minute.</p></div>
+          <div class="sig sig--spo2"><span class="sig__k">Blood oxygen</span><p>The same sensor compares red and infrared light. Oxygen-rich blood absorbs them differently, and that ratio becomes SpO₂ in percent.</p></div>
+          <div class="sig sig--g"><span class="sig__k">Fall</span><p>The accelerometer reads about 1 g at rest. A fall looks like a dip toward 0 g, a sharp impact spike, then stillness. The tiny model learned that pattern from motion and pulse together, which cut false alarms 8× compared with a simple threshold.</p></div>
+        </div>
+        <div class="nano-stats" role="list">
+          <div role="listitem"><span class="nano-n">923</span><span class="label">parameters, about 1 KB</span></div>
+          <div role="listitem"><span class="nano-n">2.9<small>ms</small></span><span class="label">on-device inference, ESP32</span></div>
+          <div role="listitem"><span class="nano-n">24<small>/29</small></span><span class="label">simulated falls detected</span></div>
+          <div role="listitem"><span class="nano-n">8×</span><span class="label">fewer false alarms than a threshold detector</span></div>
+        </div>
+        <p class="note" style="margin-top:10px">Early lab results; testing with more people is under way.</p>
+        <figure class="demo" id="nanosense-video">
+          <video controls playsinline preload="none" poster="nanosense-poster.jpg" width="720" height="1282">
+            <source src="nanosense-demo.mp4" type="video/mp4">
+            Your browser cannot play this video. <a href="nanosense-demo.mp4">Download the demo (MP4)</a>.
+          </video>
+          <figcaption>
+            <span class="label">Demo · 31 s</span>
+            <h3>A fall, from sensor to SMS</h3>
+            <ol>
+              <li>The ESP32 streams acceleration, impact force and pulse readings while the wearer moves normally.</li>
+              <li>A fall is detected on the device itself, with no internet needed.</li>
+              <li>The family member's phone gets an <strong>Emergency alert: Fall detected</strong> SMS with impact force, heart rate, temperature and a Google Maps link.</li>
+              <li>Tapping the link opens the wearer's location in Maps.</li>
+            </ol>
+            <div class="duo duo--tight">
+              <ul>
+                <li>Manual SOS: three presses.</li>
+                <li>15-second buzzer warning; two presses cancel a false alarm.</li>
+                <li>SMS to up to three family members.</li>
+              </ul>
+              <ul>
+                <li>Web dashboard: live vitals, location, alert history.</li>
+                <li>Edit contacts, add Wi-Fi, set medicine reminders.</li>
+                <li>Changes reach the band in about 15 s.</li>
+              </ul>
+            </div>
+            <div class="cta" style="margin-top:8px"><a class="btn btn--primary" href="https://nanosense.vercel.app" target="_blank" rel="noopener">Open NanoSense</a></div>
+            <p class="note">Built with Md Saihan Alam.</p>
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="s" id="publications" aria-labelledby="h-pub">
+    <div class="wrap">
+      <div class="s-head">
+        <span class="s-num">§7</span>
+        <h2 id="h-pub">Publications &amp; thesis</h2>
+      </div>
+      <div class="s-body" style="display:grid;gap:24px">
+        <article class="pub">
+          <span class="label">B.Sc. thesis · defended and submitted, November 2026</span>
+          <h3>Papaya Leaf Disease Classification and Lesion Detection with Deep Learning: A Field Dataset and Benchmark</h3>
+          <p class="meta">Md Saihan Alam, Md Shajeduzzaman, <strong>Zubayer Ahmad</strong>, Marzia Azad Shoshi. Supervised by Jahanur Biswas, Assistant Professor. Department of Computer Science &amp; Engineering, Dhaka International University.</p>
+          <p class="pub__links"><a href="https://doi.org/10.5281/zenodo.21833164" target="_blank" rel="noopener">Dataset ↗</a><a href="https://github.com/MdSaihanAlam/PlantSense-AI" target="_blank" rel="noopener">Code (PlantSense AI) ↗</a><a href="#results">Results on this page</a></p>
+        </article>
+        <article class="pub">
+          <span class="label">Dataset · Zenodo</span>
+          <h3>Papaya leaf disease field dataset (6 classes)</h3>
+          <p class="meta">Md Saihan Alam, Md Shajeduzzaman, <strong>Zubayer Ahmad</strong>, Marzia Azad Shoshi. <a href="https://doi.org/10.5281/zenodo.21833164" target="_blank" rel="noopener">doi.org/10.5281/zenodo.21833164</a></p>
+        </article>
+        <article class="pub">
+          <span class="label">Journal article · in preparation</span>
+          <h3>Extended papaya leaf disease study for journal submission</h3>
+          <p class="meta">Background-bias analysis, SAM-based lesion masks, lesion segmentation and severity estimation on the same dataset. Details will be added here once the paper is submitted.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="s" id="projects" aria-labelledby="h-proj">
+    <div class="wrap">
+      <div class="s-head">
+        <span class="s-num">§8</span>
+        <h2 id="h-proj">Engineering: from idea to working product</h2>
+        <p>The research shows what I can measure. These projects show what I can ship. I plan the data model, write the back end and the front end, connect local payments, and set up tests and CI so the work keeps running after launch.</p>
+      </div>
+      <div class="s-body">
+        <div class="eng-sum" role="list">
+          <div role="listitem"><strong>6</strong><span>products: 4 web systems, 1 ML web app, 1 wearable</span></div>
+          <div role="listitem"><strong>3</strong><span>live today: KUASHA, PlantSense AI, NanoSense dashboard</span></div>
+          <div role="listitem"><strong>64</strong><span>automated tests across ZATIX and BookBazar</span></div>
+        </div>
+        <nav class="eng-jump" aria-label="Engineering projects"><a href="#legal-lights">Legal Lights</a><a href="#eng-research">PlantSense AI</a><a href="#eng-research">NanoSense</a><a href="#zatix">ZATIX</a><a href="#kuasha">KUASHA</a><a href="#bookbazar">BookBazar</a></nav>
+        <article class="case" id="legal-lights" aria-labelledby="legal-lights-h">
+          <header class="case__head">
+            <span class="case__num">8.1</span>
+            <div class="case__title">
+              <div class="proj__top"><span class="tag">MERN · client project</span><span class="proj__status proj__status--wip"><i aria-hidden="true"></i>In development · preview online</span></div>
+              <h3 id="legal-lights-h">Legal Lights: law chamber website and case portal</h3>
+              <p class="case__sum">A public website and two private portals for a law chamber in Dhaka, so clients can follow their own case without calling the office.</p>
+            </div>
+          </header>
+          <div class="case__grid">
+            <div class="case__story">
+              <div><span class="label">The need</span><p>Clients of a law chamber want to know where their case stands: its status, the next hearing and the latest papers. That information is private, so each client must see their own case and nothing else.</p></div>
+              <div><span class="label">What I built</span><p>A public site that presents the chamber, a client portal and a staff portal. Clients sign in with their case number and a one-time secret code. Staff search cases by tender, case or file number and manage hearings, clients and documents.</p></div>
+              <div><span class="label">How it works</span><ol class="case__flow"><li><span class="mono">01</span><strong>Client signs in</strong><span>with a case number and a one-time secret code</span></li><li><span class="mono">02</span><strong>Sees one case only</strong><span>status, next hearing, updates and shared papers</span></li><li><span class="mono">03</span><strong>Staff update the case</strong><span>hearings, clients and documents from the staff portal</span></li><li><span class="mono">04</span><strong>Records stay protected</strong><span>sensitive fields and papers are encrypted at rest</span></li></ol></div>
+            </div>
+            <aside class="case__side">
+              <div class="case__facts"><div><strong>2</strong><span>private portals: client and staff</span></div><div><strong>AES-256</strong><span>encryption for client details and papers</span></div><div><strong>Audit</strong><span>full audit log, rate limits, checked uploads</span></div></div>
+              <div><span class="label">Stack</span><div class="chips"><span class="chip">React + Vite</span><span class="chip">Express</span><span class="chip">MongoDB</span><span class="chip">Node.js</span><span class="chip">nginx</span><span class="chip">zod</span></div></div>
+              <div class="proj__links"><a class="btn btn--primary" href="https://legal-lights.netlify.app/" target="_blank" rel="noopener">See the preview ↗</a><span class="mono proj__note">Code private · not yet in production</span></div>
+            </aside>
+          </div>
+        </article>
+        <div class="proj-grid proj-grid--lead" id="eng-research">
+          <article class="proj proj--feature">
+            <div class="proj__top"><span class="tag tag--leaf">Research → product · ONNX</span><span class="proj__status"><i aria-hidden="true"></i>Live</span></div>
+            <h3>PlantSense AI: leaf disease checker</h3>
+            <p>The thesis model as a free web app in English and Bangla. MaxViT-Tiny runs inside the browser as FP16 ONNX on WebAssembly, so leaf photos never leave the phone. A guava model runs in the same app.</p>
+            <ul class="proj__pts">
+              <li><b>Half the size, same answers</b> FP16 storage cut the model to 62.2 MB without changing a single test prediction</li>
+              <li><b>Matched preprocessing</b> 224 × 224 input with ImageNet normalisation, checked pixel for pixel against Python</li>
+            </ul>
+            <div class="proj__links"><a class="btn btn--primary" href="https://plantsense-ai.vercel.app" target="_blank" rel="noopener">Open the app ↗</a><a class="btn" href="https://github.com/MdSaihanAlam/PlantSense-AI" target="_blank" rel="noopener">Code ↗</a><a class="proj__more" href="#plantsense">How it works</a></div>
+          </article>
+          <article class="proj proj--feature">
+            <div class="proj__top"><span class="tag tag--cyan">TinyML · ESP32 · with Md Saihan Alam</span><span class="proj__status proj__status--wip"><i aria-hidden="true"></i>Prototype</span></div>
+            <h3>NanoSense: fall-detection wristband</h3>
+            <p>A 923-parameter model on an ESP32 spots falls in 2.9 ms with no internet, sounds a 15-second buzzer, then texts up to three family members with GPS, heart rate and SpO₂. A web dashboard shows live vitals and alert history.</p>
+            <ul class="proj__pts">
+              <li><b>24 of 29 simulated falls detected</b> early lab results; testing with more people is under way</li>
+              <li><b>8× fewer false alarms</b> than a simple threshold detector</li>
+            </ul>
+            <div class="proj__links"><a class="btn btn--primary" href="#nanosense">See the live monitor</a><a class="btn" href="https://nanosense.vercel.app" target="_blank" rel="noopener">Dashboard ↗</a><a class="proj__more" href="#nanosense-video">Watch the demo</a></div>
+          </article>
+        </div>
+        <p class="label proj-sub">More products</p>
+        <article class="case" id="zatix" aria-labelledby="zatix-h">
+          <header class="case__head">
+            <span class="case__num">8.2</span>
+            <div class="case__title">
+              <div class="proj__top"><span class="tag">Node.js · own store</span><span class="proj__status proj__status--wip"><i aria-hidden="true"></i>In development</span></div>
+              <h3 id="zatix-h">ZATIX: electronics accessories store</h3>
+              <p class="case__sum">An English/Bangla shop for smart watches, earbuds, chargers and gadgets, built so that a faked payment is caught before an order ships.</p>
+            </div>
+          </header>
+          <div class="case__grid">
+            <div class="case__story">
+              <div><span class="label">The need</span><p>Small online shops in Bangladesh take cash on delivery, bKash and Nagad. A screenshot of a payment is easy to fake, and stock can be sold twice while a customer is still paying.</p></div>
+              <div><span class="label">What I built</span><p>A bilingual store with a bilingual admin panel. Customers order with an account or as a guest, pay by cash on delivery, bKash or Nagad, and follow each order from placed to delivered.</p></div>
+              <div><span class="label">How it works</span><ol class="case__flow"><li><span class="mono">01</span><strong>Customer orders</strong><span>with an account or as a guest</span></li><li><span class="mono">02</span><strong>Stock is held</strong><span>for 30 minutes while an online payment is pending</span></li><li><span class="mono">03</span><strong>Server verifies</strong><span>amount, currency and transaction ID with bKash or SSLCommerz</span></li><li><span class="mono">04</span><strong>Order is tracked</strong><span>from placed to delivered; double payments are flagged for refund</span></li></ol></div>
+            </div>
+            <aside class="case__side">
+              <div class="case__facts"><div><strong>38</strong><span>automated tests: orders, payments, accounts, tracking</span></div><div><strong>30 min</strong><span>stock hold for unpaid online orders</span></div><div><strong>2</strong><span>languages, for shoppers and admins</span></div></div>
+              <div><span class="label">Stack</span><div class="chips"><span class="chip">Node.js</span><span class="chip">Express</span><span class="chip">bKash API</span><span class="chip">SSLCommerz</span><span class="chip">helmet</span><span class="chip">zod</span></div></div>
+              <div class="proj__links"><span class="mono proj__note">Code private · not yet launched</span></div>
+            </aside>
+          </div>
+        </article>
+        <article class="case" id="kuasha" aria-labelledby="kuasha-h">
+          <header class="case__head">
+            <span class="case__num">8.3</span>
+            <div class="case__title">
+              <div class="proj__top"><span class="tag">Next.js · Supabase · 2026</span><span class="proj__status"><i aria-hidden="true"></i>Live</span></div>
+              <h3 id="kuasha-h">KUASHA: bilingual clothing store</h3>
+              <p class="case__sum">A full-stack store I built and deployed for a real winter-clothing business in Bangladesh.</p>
+            </div>
+          </header>
+          <div class="case__grid">
+            <div class="case__story">
+              <div><span class="label">The need</span><p>The business needed to sell online in Bangla and English, take local payments, and manage its own products and orders.</p></div>
+              <div><span class="label">What I built</span><p>A Next.js store with an English/Bangla switch, a PostgreSQL schema on Supabase for products, variants, orders, reviews and Q&amp;A, and an admin dashboard protected by Supabase Auth through Next.js middleware.</p></div>
+              <div><span class="label">How it works</span><ol class="case__flow"><li><span class="mono">01</span><strong>Shopper browses</strong><span>in English or Bangla, reads reviews and asks questions</span></li><li><span class="mono">02</span><strong>Checks out</strong><span>cash on delivery or manual bKash/Nagad payment</span></li><li><span class="mono">03</span><strong>Gets an email</strong><span>order confirmation sent automatically over SMTP</span></li><li><span class="mono">04</span><strong>Admin manages</strong><span>products, variants and orders from a protected dashboard</span></li></ol></div>
+            </div>
+            <aside class="case__side">
+              <div class="case__facts"><div><strong>Live</strong><span>store for a real business</span></div><div><strong>CI</strong><span>unit tests, production build and container smoke test on every push</span></div><div><strong>Docker</strong><span>multi-stage build, non-root user, health check</span></div></div>
+              <div><span class="label">Stack</span><div class="chips"><span class="chip">Next.js</span><span class="chip">Supabase</span><span class="chip">PostgreSQL</span><span class="chip">Docker</span><span class="chip">GitHub Actions</span><span class="chip">SMTP</span></div></div>
+              <div class="proj__links"><a class="btn btn--primary" href="https://kuashabd.netlify.app/" target="_blank" rel="noopener">Visit the live store ↗</a><span class="mono proj__note">Code on request</span></div>
+            </aside>
+          </div>
+        </article>
+        <article class="case" id="bookbazar" aria-labelledby="bookbazar-h">
+          <header class="case__head">
+            <span class="case__num">8.4</span>
+            <div class="case__title">
+              <div class="proj__top"><span class="tag">Django · Stripe · 2025</span><span class="proj__status proj__status--code"><i aria-hidden="true"></i>Open source</span></div>
+              <h3 id="bookbazar-h">BookBazar: online bookstore</h3>
+              <p class="case__sum">A complete Django bookstore, from accounts and catalogue to cart, coupons and payment.</p>
+            </div>
+          </header>
+          <div class="case__grid">
+            <div class="case__story">
+              <div><span class="label">The need</span><p>A bookstore needs more than a product list: authors, publishers, categories inside categories, search, reviews, and a checkout that handles discounts and card payments.</p></div>
+              <div><span class="label">What I built</span><p>A Django 4.2 store with email-based custom user accounts, nested categories (django-mptt), authors and publishers, search with pagination, reviews and wishlists, plus staff pages to add, edit and delete books.</p></div>
+              <div><span class="label">How it works</span><ol class="case__flow"><li><span class="mono">01</span><strong>Reader finds a book</strong><span>by category, author or search</span></li><li><span class="mono">02</span><strong>Adds to cart</strong><span>applies a coupon code at checkout</span></li><li><span class="mono">03</span><strong>Pays</strong><span>with Stripe in test mode</span></li><li><span class="mono">04</span><strong>Every push is tested</strong><span>26 automated tests run on GitHub Actions</span></li></ol></div>
+            </div>
+            <aside class="case__side">
+              <div class="case__facts"><div><strong>26</strong><span>automated tests on every push</span></div><div><strong>Stripe</strong><span>test-mode checkout with coupons</span></div><div><strong>.env</strong><span>secrets moved out of the code</span></div></div>
+              <div><span class="label">Stack</span><div class="chips"><span class="chip">Django 4.2</span><span class="chip">Python</span><span class="chip">SQLite</span><span class="chip">Stripe</span><span class="chip">django-mptt</span><span class="chip">GitHub Actions</span></div></div>
+              <div class="proj__links"><a class="btn btn--primary" href="https://github.com/zatrabbi/Django-project-Bookbazar-E-Commerce-platform.-" target="_blank" rel="noopener">Code on GitHub ↗</a></div>
+            </aside>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="s" id="about" aria-labelledby="h-about">
+    <div class="wrap">
+      <div class="s-head">
+        <span class="s-num">§9</span>
+        <h2 id="h-about">About &amp; skills</h2>
+      </div>
+      <div class="s-body">
+        <div class="about">
+          <div class="prose">
+            <p>I have defended and submitted my B.Sc. thesis in Computer Science and Engineering at Dhaka International University (2022–2026). I work where software engineering meets machine learning: computer vision for agriculture, tiny on-device models for health, and full-stack products people actually use.</p>
+            <p>I like problems where a model or a system has to survive outside the notebook: messy field photos, careful datasets, real payments and users on low-end phones. Next, I am looking for graduate study and for research or engineering roles in machine learning and computer vision.</p>
+          </div>
+          <div class="about__card">
+            <span class="label">In short</span>
+            <ul>
+              <li><b>Research</b> 4,436-image dataset, 10-model benchmark, YOLO11 pilot</li>
+              <li><b>Engineering</b> 4 web systems, 1 ML web app, 1 TinyML wearable</li>
+              <li><b>Teaching</b> private tutor since April 2024</li>
+              <li><b>Community</b> Youth Organizer, BFTUC (an ITUC affiliate)</li>
+            </ul>
+            <a class="btn btn--primary btn--cv" href="Zubayer-Ahmad-CV.pdf" download><span aria-hidden="true">↓</span> Download CV (PDF)</a>
+          </div>
+        </div>
+        <p class="label skills-h">Skills</p>
+        <div class="skills">
+<div class="skill"><span class="label">Programming</span><div class="chips"><span class="chip">Python</span><span class="chip">JavaScript</span><span class="chip">SQL</span><span class="chip">HTML / CSS</span></div></div>
+<div class="skill"><span class="label">Frameworks</span><div class="chips"><span class="chip">Django</span><span class="chip">React</span><span class="chip">Next.js</span><span class="chip">Express</span><span class="chip">Bootstrap</span></div></div>
+<div class="skill"><span class="label">Back end &amp; data</span><div class="chips"><span class="chip">PostgreSQL / Supabase</span><span class="chip">MongoDB</span><span class="chip">SQLite</span><span class="chip">Stripe</span><span class="chip">bKash · SSLCommerz</span><span class="chip">SMTP email</span></div></div>
+<div class="skill"><span class="label">DevOps</span><div class="chips"><span class="chip">Docker</span><span class="chip">GitHub Actions</span><span class="chip">Git / GitHub</span><span class="chip">Vercel</span><span class="chip">Netlify</span><span class="chip">Linux / macOS shell</span></div></div>
+<div class="skill"><span class="label">Machine learning</span><div class="chips"><span class="chip">PyTorch</span><span class="chip">timm</span><span class="chip">YOLO11</span><span class="chip">Grad-CAM</span><span class="chip">ONNX</span><span class="chip">Label Studio</span><span class="chip">Roboflow</span><span class="chip">Kaggle</span><span class="chip">TinyML / ESP32</span></div></div>
+<div class="skill skill--office"><span class="label">Office &amp; documents</span><div class="chips"><span class="chip">MS Word</span><span class="chip">MS Excel</span><span class="chip">MS PowerPoint</span><span class="chip">Google Docs · Sheets · Slides</span><span class="chip">Canva</span><span class="chip">Reports &amp; presentations</span><span class="chip">Formal documents</span></div></div>
+<div class="skill"><span class="label">Languages</span><div class="chips"><span class="chip">Bangla · native</span><span class="chip">English · working proficiency</span><span class="chip">Public speaking &amp; debate</span></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="s" id="experience" aria-labelledby="h-exp">
+    <div class="wrap">
+      <div class="s-head">
+        <span class="s-num">§10</span>
+        <h2 id="h-exp">Education &amp; experience</h2>
+        <p>Where I studied, where I have worked, and what I did outside the classroom.</p>
+      </div>
+      <div class="s-body">
+        <div class="tl-grid">
+          <div>
+            <p class="label tl-h">Education</p>
+            <ol class="tl">
+              <li><span class="tl__when">2022 – 2026</span><strong>B.Sc. in Computer Science &amp; Engineering</strong><span class="tl__where">Dhaka International University</span><span class="tl__badge">CGPA 3.34 / 4.00</span><span class="tl__note">Thesis defended and submitted, November 2026</span></li>
+              <li><span class="tl__when">2020</span><strong>Higher Secondary Certificate (HSC), Science</strong><span class="tl__where">Chunarughat Govt Degree College</span><span class="tl__badge">GPA 5.00 / 5.00</span></li>
+              <li><span class="tl__when">2018</span><strong>Secondary School Certificate (SSC)</strong><span class="tl__where">Masud Chowdhury School and College</span><span class="tl__badge">GPA 5.00 / 5.00</span></li>
+            </ol>
+          </div>
+          <div>
+            <p class="label tl-h">Experience</p>
+            <ol class="tl">
+              <li><span class="tl__when">Jan 2025 – Jul 2026</span><strong>Youth Organizer</strong><span class="tl__where">Bangladesh Free Trade Union Congress (BFTUC), Dhaka · an affiliate of the International Trade Union Confederation (ITUC)</span><span class="tl__note">Prepared documents, reports, project work and presentations as part of a team, and delivered them on time.</span></li>
+              <li><span class="tl__when">Apr 2024 – present</span><strong>Private Tutor</strong><span class="tl__where">Dhaka · in person and online</span><span class="tl__note">Explain lessons in simple steps and set exams to track each student's progress.</span></li>
+              <li><span class="tl__when">Client work</span><strong>Computer Operator &amp; web developer</strong><span class="tl__where">Legal Lights law chamber, Dhaka</span><span class="tl__note">Prepared formal legal documents, and am building the chamber's website and case portal (<a href="#legal-lights">see 8.1</a>).</span></li>
+            </ol>
+          </div>
+        </div>
+        <div class="extra">
+          <div><span class="label">Leadership</span><ul><li>Joint Secretary, Debating Club, Dept. of CSE, DIU</li><li>Member, Programming Club, Dept. of CSE, DIU</li><li>Youth Organizer, BFTUC (ITUC affiliate)</li></ul></div>
+          <div><span class="label">Training</span><ul><li>Advanced English Course, Centre for Excellence in Career Development (CECD), DIU · Jan–Apr 2026</li><li>University Activation Programme 2025 (Innovation &amp; Entrepreneurship), iDEA Project, Bangladesh Computer Council</li></ul></div>
+          <div><span class="label">Awards</span><ul><li>Best Debater, upazila-level competition (HSC)</li><li>Best Speaker in school debating, including once before the head of the Anti-Corruption Commission, Sylhet Division</li><li>Best Written Work, college science fair</li></ul></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="s" id="contact" aria-labelledby="h-contact">
+    <div class="wrap">
+      <div class="s-head">
+        <span class="s-num">§11</span>
+        <h2 id="h-contact">Contact</h2>
+        <p>Open to graduate study, research collaboration and machine learning or software roles. Email is the fastest way to reach me.</p>
+      </div>
+      <div class="s-body">
+        <div class="contact-main">
+          <div>
+            <span class="label">Email</span>
+            <a class="contact-mail" href="mailto:zubayer.ahmad.cs@gmail.com">zubayer.ahmad.cs@gmail.com</a>
+          </div>
+          <div class="contact-actions">
+            <a class="btn btn--primary" href="mailto:zubayer.ahmad.cs@gmail.com">Send an email</a>
+            <a class="btn btn--cv" href="Zubayer-Ahmad-CV.pdf" download><span aria-hidden="true">↓</span> CV (PDF)</a>
+            <button type="button" class="btn" id="copy-mail" data-mail="zubayer.ahmad.cs@gmail.com">Copy address</button>
+            <span class="mono copy-ok" id="copy-ok" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="contact">
+          <a href="https://www.linkedin.com/in/zubayer-ahmad/" target="_blank" rel="noopener"><span class="label">LinkedIn</span>in/zubayer-ahmad ↗</a>
+          <a href="https://github.com/zatrabbi" target="_blank" rel="noopener"><span class="label">GitHub</span>zatrabbi ↗</a>
+          <div><span class="label">Based in</span>Dhaka, Bangladesh · UTC+6</div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Zubayer Ahmad</span>
+    <span>Papaya leaf disease research · Dhaka, Bangladesh</span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  // NanoSense vitals monitor: simulated signals that illustrate what the wristband watches.
+  var cv = document.getElementById('vitals');
+  if (!cv || !cv.getContext) return;
+  var ctx = cv.getContext('2d');
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var el = function (id) { return document.getElementById(id); };
+  var out = { hr: el('v-hr'), spo2: el('v-spo2'), g: el('v-g'), state: el('v-state'), detail: el('v-detail'), steps: document.querySelectorAll('.flow__step') };
+  var COLORS = { ecg: '#39FF88', pleth: '#2BE4FF', acc: '#FFD23F', alert: '#FF4D6D' };
+  var SPEED = 110;           // px per second of signal
+  var W = 0, H = 0, dpr = 1, x = 0, prev = null;
+  var t = 0, fallAt = 6, mode = 'auto';
+  var lastTs = null, running = true, visible = true;
+  var sweep = document.getElementById('v-sweep');
+
+  function gauss(p, mu, s, a) { var d = (p - mu) / s; return a * Math.exp(-d * d / 2); }
+  function rnd(seed) { var v = Math.sin(seed * 12.9898) * 43758.5453; return v - Math.floor(v); }
+
+  function sinceFall() { return fallAt == null ? -1 : t - fallAt; }
+  function hrNow() {
+    var f = sinceFall();
+    if (f < 0) return 76 + 2 * Math.sin(t * 0.4);
+    return 76 + Math.min(36, f * 9) - Math.max(0, f - 12) * 1.2;
+  }
+  function spo2Now() { var f = sinceFall(); return f < 0 ? 98 : Math.max(94, 98 - f * 0.5); }
+  var beat = 0, lastT = 0;
+  function ecg(tt) { // PQRST shape driven by the current heart rate
+    var p = beat % 1;
+    return gauss(p, .10, .025, .12) + gauss(p, .19, .008, -.12) + gauss(p, .21, .010, 1) +
+           gauss(p, .235, .010, -.28) + gauss(p, .42, .045, .28) + (rnd(tt * 50) - .5) * .02;
+  }
+  function pleth(tt) {
+    var p = (beat + .82) % 1;
+    return gauss(p, .18, .07, 1) + gauss(p, .42, .06, .32) + (rnd(tt * 37) - .5) * .015;
+  }
+  function accel(tt) { // |a| in g
+    var f = sinceFall();
+    if (f < -0.35 || f > 3) return (f > 3 ? 1 + (rnd(tt * 91) - .5) * .02 : 1 + Math.sin(tt * 7) * .08 + (rnd(tt * 91) - .5) * .12);
+    if (f < 0) return 0.25 + (rnd(tt * 91) - .5) * .05;          // free fall
+    if (f < 0.12) return 3.4 - f * 6;                             // impact
+    if (f < 1.2) return 1 + Math.sin(f * 30) * 0.9 * Math.exp(-f * 3);
+    return 1 + (rnd(tt * 91) - .5) * .03;                         // lying still
+  }
+
+  function resize() {
+    var r = cv.getBoundingClientRect();
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = Math.max(280, r.width); H = Math.max(200, r.height);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H); x = 0; prev = null;
+  }
+  function lanes() { var h = H / 3; return [{ k: 'ecg', y: h * .62, a: h * .42 }, { k: 'pleth', y: h * 1.72, a: h * .34 }, { k: 'acc', y: h * 2.86, a: h * .19 }]; }
+
+  function sample(tt) { return { ecg: ecg(tt), pleth: pleth(tt), acc: accel(tt) }; }
+
+  function drawStep(dt) {
+    var steps = Math.max(1, Math.ceil(dt * SPEED / 2));
+    var L = lanes();
+    for (var i = 0; i < steps; i++) {
+      var sdt = dt / steps; t += sdt; beat += sdt * hrNow() / 60;
+      var nx = x + sdt * SPEED, s = sample(t);
+      if (nx >= W) { nx = 0; x = 0; prev = null; }
+      ctx.clearRect(x + 1, 0, 18, H);
+      if (prev) {
+        L.forEach(function (ln) {
+          var y0 = ln.k === 'acc' ? ln.y - (prev[ln.k] - 1) * ln.a : ln.y - prev[ln.k] * ln.a;
+          var y1 = ln.k === 'acc' ? ln.y - (s[ln.k] - 1) * ln.a : ln.y - s[ln.k] * ln.a;
+          var c = COLORS[ln.k];
+          if (ln.k === 'acc' && s.acc > 2) c = COLORS.alert;
+          ctx.strokeStyle = c; ctx.lineWidth = 2; ctx.shadowColor = c; ctx.shadowBlur = 10;
+          ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(nx, y1); ctx.stroke();
+        });
+      }
+      prev = s; x = nx;
+    }
+    ctx.shadowBlur = 0;
+    if (sweep) sweep.style.transform = 'translateX(' + x + 'px)';
+  }
+
+  var lastState = '', lastStep = -1, live = el('v-live');
+  var spoken = ['Monitoring normally.', 'Fall detected.', 'Buzzer warning: 15 seconds to cancel a false alarm.', 'SOS sent to family members.'];
+  function setState(k, detail, step) {
+    if (k + detail === lastState) return; lastState = k + detail;
+    if (step !== lastStep) { lastStep = step; if (live && mode === 'manual') live.textContent = 'Simulation: ' + spoken[step]; }
+    out.state.textContent = k; out.detail.textContent = detail;
+    cv.parentNode.parentNode.setAttribute('data-state', step >= 2 ? 'alert' : 'ok');
+    out.steps.forEach(function (s, i) { s.classList.toggle('is-on', i <= step); s.classList.toggle('is-now', i === step); });
+  }
+  function readouts() {
+    out.hr.textContent = Math.round(hrNow());
+    out.spo2.textContent = Math.round(spo2Now());
+    var f = sinceFall(), peak = (f >= 0 && f < 15.4) ? 3.4 : accel(t);
+    out.g.textContent = peak.toFixed(2);
+    if (f < -0.35) setState('MONITORING', 'Motion and pulse read every moment, on the wrist', 0);
+    else if (f < 0.4) setState('FALL DETECTED', 'Free fall, then a 3.4 g impact · model decided in 2.9 ms', 1);
+    else if (f < 15.4) setState('BUZZER · ' + Math.ceil(15.4 - f) + ' s', 'Press twice to cancel a false alarm', 2);
+    else setState('SOS SENT', 'SMS to 3 family members · GPS, heart rate, SpO₂', 3);
+  }
+
+  function frame(ts) {
+    if (!running) return;
+    if (lastTs == null) lastTs = ts;
+    var dt = Math.min(0.05, (ts - lastTs) / 1000); lastTs = ts;
+    if (visible && !document.hidden) {
+      drawStep(dt); readouts();
+      if (mode === 'auto' && sinceFall() > 24) { fallAt = t + 6; }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function staticFrame() { // reduced motion: draw one still window with a fall in it
+    resize(); t = 0; beat = 0; fallAt = (W / SPEED) * 0.62; prev = null; x = 0;
+    var total = W / SPEED - 0.05; drawStep(total); t = fallAt + 0.2; readouts();
+    ctx.clearRect(x + 1, 0, W, H);
+  }
+
+  var btn = el('v-fall');
+  if (btn) btn.addEventListener('click', function () {
+    if (reduce) { staticFrame(); return; }
+    var f = sinceFall(); if (f >= 0 && f < 18) { fallAt = null; }
+    fallAt = t + 0.4; mode = 'manual';
+    setTimeout(function () { mode = 'auto'; }, 25000);
+  });
+
+  window.addEventListener('resize', function () { reduce ? staticFrame() : resize(); });
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { visible = e[0].isIntersecting; lastTs = null; }).observe(cv);
+  if (reduce) { staticFrame(); }
+  else { resize(); drawStep(W / SPEED * 0.6); readouts(); requestAnimationFrame(frame); }
+})();
+
+(function(){var b=document.getElementById('mode'),l=document.getElementById('mode-label');if(!b)return;
+function sync(){var light=document.documentElement.getAttribute('data-mode')==='light';l.textContent=light?'Neon':'Light';b.setAttribute('aria-pressed',light?'true':'false');}
+b.addEventListener('click',function(){var r=document.documentElement,light=r.getAttribute('data-mode')==='light';
+if(light)r.removeAttribute('data-mode');else r.setAttribute('data-mode','light');try{localStorage.setItem('za-mode',light?'neon':'light')}catch(e){}sync();});sync();})();
+
+(function(){var links=[].slice.call(document.querySelectorAll('.top nav a[href^="#"]'));if(!('IntersectionObserver' in window)||!links.length)return;
+var map={};links.forEach(function(a){var el=document.getElementById(a.getAttribute('href').slice(1));if(el)map[el.id]=a;});
+var groups={external:'results',publications:'research',experience:'about'};
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;var id=groups[e.target.id]||e.target.id,a=map[id];if(!a)return;
+links.forEach(function(l){l.removeAttribute('aria-current')});a.setAttribute('aria-current','true');
+var nav=a.parentNode;if(nav.scrollWidth>nav.clientWidth){var l=a.offsetLeft-16;nav.scrollTo({left:l,behavior:'auto'});}});},{rootMargin:'-40% 0px -55% 0px'});
+document.querySelectorAll('main section[id]').forEach(function(s){io.observe(s)});
+var first=document.getElementById('research');window.addEventListener('scroll',function(){if(first&&first.getBoundingClientRect().top>window.innerHeight*.5)links.forEach(function(l){l.removeAttribute('aria-current')});},{passive:true});})();
+(function(){var b=document.getElementById('copy-mail'),o=document.getElementById('copy-ok');if(!b)return;
+b.addEventListener('click',function(){var m=b.getAttribute('data-mail');function ok(){o.textContent='Copied';setTimeout(function(){o.textContent=''},2500)}
+if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(m).then(ok,function(){o.textContent=m});}else{o.textContent=m;}});})();
+</script>

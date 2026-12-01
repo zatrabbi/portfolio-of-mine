@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://zubayer-ahmad.vercel.app/sitemap.xml
