@@ -1,4 +1,4 @@
-"""Build the portfolio: site/ (deployable, full SEO head) and preview.html (Claude artifact).
+"""Build the portfolio: site/ (deployable, full SEO head) and preview.html (single-file local preview).
 
 DOMAIN: every absolute URL (canonical, Open Graph, Twitter image, JSON-LD, sitemap, robots)
 comes from SITE_URL below. It is a PLACEHOLDER until the Vercel project exists.
@@ -12,19 +12,22 @@ SITE_URL = os.environ.get("SITE_URL", "https://zubayer-ahmad.vercel.app").rstrip
 GSC_CODE = os.environ.get("GSC_CODE", "").strip()
 here = pathlib.Path(__file__).parent
 body = (here/"content.html").read_text(encoding="utf-8")
-TITLE = "Zubayer Ahmad | Machine Learning Research & Software Engineering"
-DESC = ("Software engineer and ML researcher from Dhaka. Papaya leaf disease thesis: 4,436 field photos, 10 deep learning models "
-        "(MaxViT-Tiny 97.75%), PlantSense AI, NanoSense TinyML and web projects.")
+TITLE = "Zubayer Ahmad | ML Researcher & Software Engineer, Dhaka"
+DESC = ("Zubayer Ahmad, software engineer and ML researcher from Dhaka: papaya leaf disease research, "
+        "PlantSense AI, NanoSense TinyML and full-stack web projects.")
 OG_ALT = "Zubayer Ahmad: papaya leaf disease research, machine learning and software engineering"
 FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
  '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,650;12..96,700;12..96,800'
  '&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">')
-person = {"@type":"Person","@id":SITE_URL+"/#person","name":"Zubayer Ahmad","url":SITE_URL+"/",
+person = {"@type":"Person","@id":SITE_URL+"/#person","name":"Zubayer Ahmad","givenName":"Zubayer","familyName":"Ahmad",
+  "alternateName":["Zubayer","zatrabbi","Zubayer Ahmad DIU"],"url":SITE_URL+"/","mainEntityOfPage":SITE_URL+"/",
+  "description":"Zubayer Ahmad is a software engineer and machine learning researcher from Dhaka, Bangladesh, and a co-author of a papaya leaf disease dataset and deep learning benchmark at Dhaka International University.",
   "jobTitle":"Software engineer and machine learning researcher","image":SITE_URL+"/img/zubayer-ahmad.jpg",
   "affiliation":{"@type":"CollegeOrUniversity","name":"Dhaka International University","url":"https://diu.ac/"},
   "knowsAbout":["Software engineering","Machine learning","Grad-CAM","Explainable AI","TinyML","ESP32","IoT","Next.js","Django","Deep learning","Computer vision","Plant disease detection","Image classification","Object detection","YOLO11","MaxViT","PyTorch"],
   "email":"mailto:zubayer.ahmad.cs@gmail.com","address":{"@type":"PostalAddress","addressLocality":"Dhaka","addressCountry":"BD"},"knowsLanguage":["bn","en"],
-  "sameAs":["https://www.linkedin.com/in/zubayer-ahmad/","https://github.com/zatrabbi"]}
+  "sameAs":["https://www.linkedin.com/in/zubayer-ahmad/","https://github.com/zatrabbi","https://github.com/zatrabbi/portfolio-of-mine"],
+  "nationality":{"@type":"Country","name":"Bangladesh"}}
 thesis = {"@type":"Thesis","@id":SITE_URL+"/#thesis",
   "name":"Papaya Leaf Disease Classification and Lesion Detection with Deep Learning: A Field Dataset and Benchmark",
   "about":["Papaya leaf disease","Image classification","Deep learning"],
@@ -61,6 +64,7 @@ head = f"""<!doctype html>
 <title>{TITLE}</title>
 <meta name="description" content="{DESC}">
 <meta name="author" content="Zubayer Ahmad">
+<link rel="me" href="https://www.linkedin.com/in/zubayer-ahmad/"><link rel="me" href="https://github.com/zatrabbi">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="{SITE_URL}/">
 <meta name="theme-color" content="#05090A">
@@ -106,5 +110,5 @@ a{{color:#05090A;background:#39FF88;padding:10px 18px;border-radius:8px;text-dec
 """, encoding="utf-8")
 (out/"favicon.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#05090A" stroke="#39FF88" stroke-width="3"/><text x="32" y="41" font-family="Arial,sans-serif" font-weight="700" font-size="26" text-anchor="middle" fill="#39FF88">ZA</text></svg>')
 # artifact preview: skeleton is added by the host
-(here.parent/"preview.html").write_text('<title>Zubayer Ahmad Portfolio</title>\n<meta name="claude:viewport-fit-sides" content="cover">\n'+FONTS+"\n"+body, encoding="utf-8")
+(here.parent/"preview.html").write_text('<title>Zubayer Ahmad Portfolio</title>\n'+os.environ.get("PREVIEW_HEAD","")+FONTS+"\n"+body, encoding="utf-8")
 print("built", out)

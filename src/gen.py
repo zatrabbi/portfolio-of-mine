@@ -81,7 +81,7 @@ if(m==='light')document.documentElement.setAttribute('data-mode','light');})();
 <a class="skip" href="#research">Skip to the research</a>
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="#top">Zubayer Ahmad</a>
+    <a class="brand" href="#top" aria-label="Zubayer Ahmad, home">Zubayer Ahmad</a>
     <div class="top__right">
     <nav aria-label="Sections">
       <a href="#research">Research</a>
@@ -103,7 +103,7 @@ if(m==='light')document.documentElement.setAttribute('data-mode','light');})();
     <div class="hero">
       <div class="hero__text">
         <p class="label">B.Sc. thesis defended · CSE, Dhaka International University · 2026</p>
-        <h1>Teaching machines to read a <em>papaya leaf</em></h1>
+        <h1><span class="h1-name">Zubayer Ahmad</span> Teaching machines to read a <em>papaya leaf</em></h1>
         <p class="lede">I am Zubayer Ahmad, a software engineer and machine learning researcher from Dhaka. Our team photographed 4,436 papaya leaves in the field, benchmarked ten deep learning models on them, and turned the top scorer into a free app farmers can use in Bangla and English.</p>
         <div class="hero__stats" role="list">
           <div role="listitem"><span class="hs-n">97.75<small>%</small></span><span class="hs-l">test accuracy, MaxViT-Tiny</span></div>
@@ -596,7 +596,7 @@ if(m==='light')document.documentElement.setAttribute('data-mode','light');})();
 
 <footer>
   <div class="wrap">
-    <span>© 2026 Zubayer Ahmad</span>
+    <span>© 2026 Zubayer Ahmad (Zubayer, zatrabbi) · <a href="https://www.linkedin.com/in/zubayer-ahmad/" rel="me noopener" target="_blank">LinkedIn</a> · <a href="https://github.com/zatrabbi" rel="me noopener" target="_blank">GitHub</a></span>
     <span>Papaya leaf disease research · Dhaka, Bangladesh</span>
   </div>
 </footer>

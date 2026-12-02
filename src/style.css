@@ -606,3 +606,8 @@ main>.wrap::before{content:"";position:absolute;inset:-40px 0 auto auto;width:60
 :root:not([data-mode="light"]) .extra .label,:root:not([data-mode="light"]) .skill .label{color:var(--leaf)}
 :root:not([data-mode="light"]) .skill--office .label{color:var(--papaya)}
 @media (max-width:900px){.skills,.tl-grid,.extra{grid-template-columns:1fr}}
+
+/* name inside the h1 for search, styled as an eyebrow */
+.hero h1 .h1-name{display:block;font-size:clamp(1rem,1.6vw,1.2rem);font-weight:700;letter-spacing:.02em;color:var(--muted);margin-bottom:10px;text-transform:none}
+:root:not([data-mode="light"]) .hero h1 .h1-name{color:var(--cyan);text-shadow:var(--glow-c)}
+footer a{color:inherit}
